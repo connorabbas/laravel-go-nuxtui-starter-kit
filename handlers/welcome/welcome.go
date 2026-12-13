@@ -5,8 +5,6 @@ import (
 	"go.laravel.com/web"
 )
 
-func Show(r *web.Request) *web.Response {
-	return inertia.Render("Welcome", inertia.Props{
-		"test": 321,
-	})
+func Show(*web.Request) *web.Response {
+	return inertia.Render("Welcome")
 }

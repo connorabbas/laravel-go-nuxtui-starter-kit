@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import laravel from '../../images/laravel.svg'
 
-const props = defineProps<{
-    test: number
-}>()
-
 const docs = 'https://laravel.com/go/docs'
 </script>
 
@@ -30,7 +26,6 @@ const docs = 'https://laravel.com/go/docs'
                         <h1 class="text-2xl font-semibold text-highlighted">Welcome to Laravel for Go</h1>
                         <p class="text-muted">Build your next application with Laravel for Go, Inertia, and Vue.</p>
                     </div>
-                    <p class="text-sm text-muted">Test value: {{ props.test }}</p>
                     <UButton
                         :to="docs"
                         external
