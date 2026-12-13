@@ -3,9 +3,10 @@
     "type": "module",
     "scripts": {
         "dev": "concurrently --kill-others --names server,queue,vite --prefix-colors blue,green,magenta \"npm run dev:server\" \"npm run dev:queue\" \"npm run dev:vite\"",
-        "dev:server": "go run github.com/air-verse/air@v1.67.4",
+        "dev:server": "go run github.com/air-verse/air@v1.67.4 -build.stop_on_error=true -build.pre_cmd \"go run . frontend:generate\"",
         "dev:queue": "go run github.com/air-verse/air@v1.67.4 -tmp_dir storage/framework/air-queue -build.args_bin queue:work",
         "dev:vite": "vp dev",
+        "frontend:generate": "go run . frontend:generate",
         "build": "vp build",
         "build:ssr": "vp build && vp build --ssr",
         "ssr": "node bootstrap/ssr/ssr.js",
