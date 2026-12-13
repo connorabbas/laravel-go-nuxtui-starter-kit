@@ -28,7 +28,7 @@ Update `resources/js/types/global.d.ts` whenever a shared prop or the flash shap
 Set page titles and metadata on the server with `head.Merge`; `serverHead: true` means no client-side title callback and no `AppHead.vue`. Resolve client and server pages from the same `resources/js/pages` directory.
 
 ## Flash one typed envelope
-Flash one envelope under `inertia.Flash(r, "message", ...)`:
+When implementing centralized feedback, flash one envelope under `inertia.Flash(r, "message", ...)`. The example uses the planned `presenters.NewFlashID()` helper, which must be implemented before use:
 
 ```go
 inertia.Flash(r, "message", presenters.Flash{
@@ -48,7 +48,7 @@ Go flash survives the redirect and is consumed when the page renders. Inertia 3.
 ## Errors and expired forms
 The `Error` page receives `error` as `{status, message}` and must preserve the original status. Keep the Inertia fallback route, ordinary API JSON errors, and debug 5xx pages unchanged.
 
-In `bootstrap/app.go`, set `Errors: web.Errors{Render: renderError}` and handle expired forms narrowly:
+When implementing the error experience, set `Errors: web.Errors{Render: renderError}` in `bootstrap/app.go` and handle expired forms narrowly. This example also uses the planned `presenters.NewFlashID()` helper:
 
 ```go
 if errors.Is(err, middleware.ErrCSRFTokenMismatch) && r.Header.Get("X-Inertia") != "" {

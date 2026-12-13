@@ -18,7 +18,7 @@ This is a full-stack Laravel for Go application with an Inertia + Vue + TypeScri
 - `events/` & `listeners/` — Application events and listeners.
 - `database/` — Migrations, seeders, and factories.
 - `resources/js/pages/` — Inertia Vue page components (`.vue`).
-- `tests/feature/` — Feature and direct component tests using `tests.New(t)`.
+- `tests/` — All application tests and test fixtures. Keep Go feature tests in `tests/feature/`, focused Go unit tests in `tests/unit/`, and TypeScript tests in `tests/frontend/`.
 
 ## Commands
 
