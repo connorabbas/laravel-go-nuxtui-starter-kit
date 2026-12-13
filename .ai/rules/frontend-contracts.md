@@ -5,7 +5,6 @@ paths:
   - 'commands/frontend_generate.go'
   - 'resources/js/types/**'
   - 'resources/js/utils/route.ts'
-  - 'resources/js/utils/routes.generated.ts'
 ---
 
 # Frontend contracts and generation
@@ -24,16 +23,16 @@ Keep frontend-facing Go structs in `presenters/`. They are the source of truth f
 `go run . frontend:generate` (or `laravel frontend:generate`) writes:
 
 - `resources/js/types/generated.d.ts`
-- `resources/js/utils/routes.generated.ts`
+- `resources/js/utils/route.ts`
 
-The command is a Laravel console command registered in `commands.All`. It reads the live registered routes through the route reader exposed by `services.New`, writes deterministically, and implements `Name`, `Description`, `Flags`, and `Run` like the framework's console commands. In `internal/frontendcontracts`, `presenter_types.go` renders TypeScript declarations, `routes.go` renders live route metadata, and `generate.go` coordinates writing or checking both outputs. The renderers can be tested without a console; do not spawn a subprocess or boot a second application.
+The command is a Laravel console command registered in `commands.All`. It reads the live registered routes through the route reader exposed by `services.New`, writes deterministically, and implements `Name`, `Description`, `Flags`, and `Run` like the framework's console commands. In `internal/frontendcontracts`, `presenter_types.go` renders TypeScript declarations, `routes.go` combines live route metadata with the embedded `route.ts.stub` helper, and `generate.go` coordinates writing or checking both outputs. The renderers can be tested without a console; do not spawn a subprocess or boot a second application.
 
-`go run . frontend:generate --check` reports either stale file, exits nonzero, and never writes. `go test ./...` checks the checked-in outputs. `npm run dev` and `npm run dev:server` regenerate on startup and on watched Go changes (including `presenters/` and `routes/`) via Air, before reloading the server. Commit both outputs and never edit them by hand.
+`go run . frontend:generate --check` reports either stale file, exits nonzero, and never writes. `go test ./...` checks the checked-in outputs. `npm run dev` and `npm run dev:server` regenerate on startup and on watched Go changes and `route.ts.stub` changes via Air, before reloading the server. Commit both outputs and never edit them by hand.
 
 Generation covers named application web and Inertia routes only. Exclude unnamed routes, framework-only routes, API routes, wildcard catchalls, route domains, and model-bound signatures that cannot be expressed as strings. A named frontend route that cannot be represented is an error, not a silently skipped route.
 
 ## Route helper semantics
-`resources/js/utils/route.ts` is the hand-maintained runtime wrapper; it imports the generated route table. `route()` returns a relative URL. Each entry includes its registered HTTP methods, including the framework's implicit `HEAD` for `GET`. An empty method list means the route matches any method. The caller chooses the method for form submissions.
+`resources/js/utils/route.ts` is fully generated and contains both the route helper and table. Edit `internal/frontendcontracts/route.ts.stub` to change the helper, then regenerate; do not edit the generated module. `route()` returns a relative URL. Each entry includes its registered HTTP methods, including the framework's implicit `HEAD` for `GET`. An empty method list means the route matches any method. The caller chooses the method for form submissions.
 
 - Enforce required `{param}` and optional trailing `{param?}` parameters in the generated types, with no gaps.
 - Encode each path segment separately and reject empty required values and dot segments.
