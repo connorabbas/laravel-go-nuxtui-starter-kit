@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3'
 
+import FlashAlerts from '@/components/FlashAlerts.vue'
 import { route } from '@/utils/route'
 </script>
 
@@ -17,11 +18,11 @@ import { route } from '@/utils/route'
             />
         </Link>
 
-        <UPageCard
-            variant="subtle"
-            class="w-full max-w-md"
-        >
-            <slot />
-        </UPageCard>
+        <div class="flex w-full max-w-md flex-col gap-4">
+            <FlashAlerts />
+            <UPageCard variant="subtle">
+                <slot />
+            </UPageCard>
+        </div>
     </main>
 </template>

@@ -16,7 +16,6 @@ import (
 	"app/database/migrations"
 	"app/database/schema"
 	"app/database/seeders"
-	appauth "app/handlers/auth"
 	"app/jobs"
 	"app/listeners"
 	"app/models"
@@ -52,7 +51,7 @@ func Options() laravel.Options {
 			})
 			m.Web.Append(web.MiddlewareFunc(encryptSignedInHistory))
 		},
-		Errors: web.Errors{Render: appauth.RenderGuestRedirect},
+		Errors: web.Errors{Render: renderError, Respond: respondToError},
 		Views:  resources.Views,
 
 		Drivers:    []db.Driver{postgres.Driver},

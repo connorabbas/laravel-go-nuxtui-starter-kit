@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Form, Link, usePage } from '@inertiajs/vue3'
 
+import FlashAlerts from '@/components/FlashAlerts.vue'
 import { route } from '@/utils/route'
 import laravel from '../../images/laravel.svg'
 
@@ -43,6 +44,7 @@ const page = usePage()
 
     <UMain>
         <UContainer>
+            <FlashAlerts />
             <slot />
         </UContainer>
     </UMain>
