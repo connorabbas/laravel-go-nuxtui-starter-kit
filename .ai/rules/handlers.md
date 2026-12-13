@@ -7,7 +7,7 @@ paths:
 # Handlers
 
 ## Use resource-oriented handler packages
-Create one package per resource under `handlers/`, named for the resource in lowercase (`sessions`, `registrations`, `passwordresets`, `accountpassword`). Export only the standard actions: `Index`, `Create`, `Store`, `Show`, `Edit`, `Update`, and `Destroy`.
+Create one package per resource under `handlers/`, named for the resource in lowercase. Group session and registration handlers under `handlers/auth/` as separate `sessions` and `registrations` packages. Export only the standard actions: `Index`, `Create`, `Store`, `Show`, `Edit`, `Update`, and `Destroy`.
 
 When an operation does not fit those verbs, add a focused sub-resource package (`passwordresets`, `appearance`) instead of a custom verb on an existing package. A small unexported helper is fine when it clarifies one exchange and is not reused; reusable multi-step logic belongs in `actions/` or `services/`.
 
@@ -29,6 +29,6 @@ Apply route-wide guards with middleware: `auth.Authenticate{}` for signed-in rou
 - Flash user feedback through the typed envelope described in `.ai/rules/inertia.md`; do not invent page props for one-time messages.
 
 ## Keep the route contract named
-Register routes in `routes/web.go`, name every frontend route, and group guest and authenticated routes with their middleware. Route names are part of the frontend contract: `home`, `dashboard`, `login`, `login.store`, `logout`, `register`, `register.store`, `password.request`, `password.email`, `password.reset`, `password.update`, `settings`, `appearance.edit`, `settings.password.edit`, and `settings.password.update`.
+Register routes in `routes/web.go` and name every frontend route. Apply the guest or authenticated middleware as appropriate. The auth routes use the `auth.` name prefix and root-level URLs. Guests redirect to `auth.login.create` (`GET /login`) through the application error renderer. The other auth routes are `auth.login.store`, `auth.logout`, `auth.register.create`, and `auth.register.store`. Other starter route names are `home`, `dashboard`, `password.request`, `password.email`, `password.reset`, `password.update`, `settings`, `appearance.edit`, `settings.password.edit`, and `settings.password.update`.
 
 `password.reset` must keep its `{token}` parameter. Keep the Inertia fallback and the separate `/up`, `/api/version`, broadcasting, and filesystem routes intact. After adding or renaming a route or changing its parameters, run `go run . frontend:generate` and commit both generated frontend files (see `.ai/rules/frontend-contracts.md`).

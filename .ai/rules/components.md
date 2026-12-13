@@ -7,9 +7,9 @@ paths:
 # Components and layouts
 
 ## Keep one application root
-`resources/js/components/AppRoot.vue` wraps the Inertia page in a single `UApp`, which owns toasts, tooltips, and programmatic overlays. When implementing flash feedback, mount the planned `FlashToasts.vue` under `UApp` in `AppRoot.vue` and render the planned `FlashAlerts.vue` in the relevant layout. Do not mount a second `UApp`, create a page-local toast renderer, or subscribe to flash events outside the central consumers.
+`resources/js/components/AppRoot.vue` wraps the Inertia page in a single `UApp`, which owns toasts, tooltips, and programmatic overlays. Keep toast handling in `AppRoot.vue` and render `FlashAlerts.vue` in the relevant layout. Do not mount a second `UApp`, create a page-local toast renderer, or subscribe to flash events outside the central consumers.
 
-The planned `FlashToasts.vue` handles the initial page payload and later flash events, deduplicates by envelope ID, dismisses toasts, and unsubscribes when unmounted. The planned `FlashAlerts.vue` renders inline alerts from `page.flash` and dismisses by ID. Page-level success callbacks may reset local UI state but must not duplicate a server mutation toast.
+`AppRoot.vue` reads the initial page payload and later flash events, deduplicates toasts by envelope ID, and unsubscribes when unmounted. Nuxt UI handles toast dismissal. `FlashAlerts.vue` renders inline alerts from `page.flash` and dismisses them by ID. Page-level success callbacks may reset local UI state but must not duplicate a server mutation toast.
 
 ## Share layout shells
 When implemented, layouts in `resources/js/layouts/` own the chrome:
