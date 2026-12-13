@@ -29,7 +29,7 @@ export const routes = {
     ["home"]: { path: "/", methods: ["GET","HEAD"] },
 } as const
 `
-	if string(source) != want {
+	if !strings.HasPrefix(string(source), want+"\n") || !strings.Contains(string(source), "export function route(") {
 		t.Errorf("unexpected generated routes:\n%s", source)
 	}
 }

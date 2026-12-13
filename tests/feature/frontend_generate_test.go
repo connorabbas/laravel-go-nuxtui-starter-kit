@@ -29,7 +29,7 @@ func TestFrontendGenerateUsesLiveRoutesAndChecksBothOutputs(t *testing.T) {
 		laraveltest.Env(map[string]string{"APP_BASE_PATH": root}),
 	)
 	const types = "resources/js/types/generated.d.ts"
-	const routeTable = "resources/js/utils/routes.generated.ts"
+	const routeTable = "resources/js/utils/route.ts"
 
 	client.Command("frontend:generate --help").
 		AssertSuccessful().
@@ -44,27 +44,35 @@ func TestFrontendGenerateUsesLiveRoutesAndChecksBothOutputs(t *testing.T) {
 	if !strings.Contains(string(routeSource), `["home"]: { path: "/", methods: ["GET","HEAD"] }`) ||
 		!strings.Contains(string(routeSource), `["fixture.show"]: { path: "/fixture/{slug}", methods: ["GET","HEAD"] }`) ||
 		!strings.Contains(string(routeSource), `["fixture.store"]: { path: "/fixture/{slug}", methods: ["POST"] }`) ||
+		!strings.Contains(string(routeSource), "export function route(") ||
 		strings.Contains(string(routeSource), "storage.") {
 		t.Fatalf("unexpected route table:\n%s", routeSource)
 	}
 
 	for _, name := range []string{types, routeTable} {
-		if err := os.WriteFile(filepath.Join(root, name), []byte("stale"), 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
-	client.Command("frontend:generate --check").
-		AssertExitCode(1).
-		AssertErrorOutputContains(types).
-		AssertErrorOutputContains(routeTable)
-	for _, name := range []string{types, routeTable} {
-		content, err := os.ReadFile(filepath.Join(root, name))
-		if err != nil {
-			t.Fatal(err)
-		}
-		if string(content) != "stale" {
-			t.Errorf("--check rewrote %s", name)
-		}
+		t.Run(name, func(t *testing.T) {
+			path := filepath.Join(root, name)
+			original, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(path, []byte("stale"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			client.Command("frontend:generate --check").
+				AssertExitCode(1).
+				AssertErrorOutputContains(name)
+			content, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if string(content) != "stale" {
+				t.Errorf("--check rewrote %s", name)
+			}
+			if err := os.WriteFile(path, original, 0o644); err != nil {
+				t.Fatal(err)
+			}
+		})
 	}
 }
 

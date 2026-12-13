@@ -1,16 +1,20 @@
-import { expect, test, vi } from 'vite-plus/test'
-import { route, type RouteArguments } from '../../resources/js/utils/route'
+import { afterAll, expect, test } from 'vite-plus/test'
+import { route, routes as generatedRoutes, type RouteArguments } from '../../resources/js/utils/route'
 
-const routes = vi.hoisted(
-    () =>
-        ({
-            home: { path: '/', methods: ['GET', 'HEAD'] },
-            'archive.show': { path: '/archive/{year}/{month?}/{day?}', methods: ['GET', 'HEAD'] },
-            'locale.show': { path: '/{locale?}', methods: ['GET', 'HEAD'] },
-        }) as const,
-)
+const routes = {
+    home: { path: '/', methods: ['GET', 'HEAD'] },
+    'archive.show': { path: '/archive/{year}/{month?}/{day?}', methods: ['GET', 'HEAD'] },
+    'locale.show': { path: '/{locale?}', methods: ['GET', 'HEAD'] },
+} as const
 
-vi.mock('../../resources/js/utils/routes.generated', () => ({ routes }))
+Object.assign(generatedRoutes, {
+    'archive.show': routes['archive.show'],
+    'locale.show': routes['locale.show'],
+})
+afterAll(() => {
+    Reflect.deleteProperty(generatedRoutes, 'archive.show')
+    Reflect.deleteProperty(generatedRoutes, 'locale.show')
+})
 
 const fixtureRoute = route as unknown as (...args: RouteArguments<typeof routes>) => string
 
