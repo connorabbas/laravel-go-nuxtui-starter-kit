@@ -1,7 +1,11 @@
 <script setup lang="ts">
+import { Link, usePage } from '@inertiajs/vue3'
+
+import { route } from '@/utils/route'
 import laravel from '../../images/laravel.svg'
 
 const docs = 'https://laravel.com/go/docs'
+const page = usePage()
 </script>
 
 <template>
@@ -26,13 +30,38 @@ const docs = 'https://laravel.com/go/docs'
                         <h1 class="text-2xl font-semibold text-highlighted">Welcome to Laravel for Go</h1>
                         <p class="text-muted">Build your next application with Laravel for Go, Inertia, and Vue.</p>
                     </div>
-                    <UButton
-                        :to="docs"
-                        external
-                        target="_blank"
-                        icon="i-lucide-book-open"
-                        label="Documentation"
-                    />
+                    <div class="flex flex-wrap items-center gap-3">
+                        <Link
+                            v-if="page.props.auth.user"
+                            :href="route('dashboard')"
+                            class="rounded-md bg-primary px-3 py-2 text-sm font-medium text-inverted hover:bg-primary/75"
+                        >
+                            Dashboard
+                        </Link>
+                        <template v-else>
+                            <Link
+                                :href="route('auth.register.create')"
+                                class="rounded-md bg-primary px-3 py-2 text-sm font-medium text-inverted hover:bg-primary/75"
+                            >
+                                Create an account
+                            </Link>
+                            <Link
+                                :href="route('auth.login.create')"
+                                class="rounded-md bg-elevated px-3 py-2 text-sm font-medium text-default hover:bg-accented"
+                            >
+                                Log in
+                            </Link>
+                        </template>
+                        <UButton
+                            :to="docs"
+                            external
+                            target="_blank"
+                            color="neutral"
+                            variant="ghost"
+                            icon="i-lucide-book-open"
+                            label="Documentation"
+                        />
+                    </div>
                 </div>
             </UCard>
         </UContainer>

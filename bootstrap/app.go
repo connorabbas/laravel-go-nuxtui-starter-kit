@@ -1,6 +1,9 @@
 package bootstrap
 
 import (
+	"net/netip"
+	"strings"
+
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
@@ -13,6 +16,7 @@ import (
 	"app/database/migrations"
 	"app/database/schema"
 	"app/database/seeders"
+	appauth "app/handlers/auth"
 	"app/jobs"
 	"app/listeners"
 	"app/models"
@@ -46,8 +50,10 @@ func Options() laravel.Options {
 				Share:     share,
 				ErrorPage: "Error",
 			})
+			m.Web.Append(web.MiddlewareFunc(encryptSignedInHistory))
 		},
-		Views: resources.Views,
+		Errors: web.Errors{Render: appauth.RenderGuestRedirect},
+		Views:  resources.Views,
 
 		Drivers:    []db.Driver{postgres.Driver},
 		Migrations: migrations.All,
@@ -61,6 +67,18 @@ func Options() laravel.Options {
 
 		Services: laravel.BuildServices(services.New),
 	}
+}
+
+func encryptSignedInHistory(r *web.Request, next web.Next) *web.Response {
+	if auth.Check(r) {
+		host := strings.ToLower(strings.TrimSuffix(r.Hostname(), "."))
+		ip, _ := netip.ParseAddr(host)
+		if r.IsSecure() || host == "localhost" || strings.HasSuffix(host, ".localhost") || ip.IsLoopback() {
+			inertia.EncryptHistory(r)
+		}
+	}
+
+	return next(r)
 }
 
 func share(r *web.Request) (inertia.Props, error) {
