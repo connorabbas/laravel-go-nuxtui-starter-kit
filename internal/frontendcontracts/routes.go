@@ -2,6 +2,7 @@ package frontendcontracts
 
 import (
 	"bytes"
+	_ "embed"
 	"encoding/json"
 	"fmt"
 	"maps"
@@ -16,6 +17,9 @@ import (
 )
 
 var parameterSegment = regexp.MustCompile(`^\{([A-Za-z_][A-Za-z0-9_]*)(\?)?\}$`)
+
+//go:embed route.ts.stub
+var routeHelper string
 
 func RenderRouteTable(routes []web.Route) ([]byte, error) {
 	inertiaMiddleware := (web.Stack{inertia.Middleware{}}).Names()[0]
@@ -42,7 +46,8 @@ func RenderRouteTable(routes []web.Route) ([]byte, error) {
 		methods, _ := json.Marshal(append([]string{}, route.Methods...))
 		fmt.Fprintf(&source, "    [%s]: { path: %s, methods: %s },\n", key, path, methods)
 	}
-	source.WriteString("} as const\n")
+	source.WriteString("} as const\n\n")
+	source.WriteString(routeHelper)
 
 	return source.Bytes(), nil
 }

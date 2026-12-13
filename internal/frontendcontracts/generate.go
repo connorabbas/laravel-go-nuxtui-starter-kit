@@ -12,7 +12,7 @@ import (
 
 const (
 	typesPath  = "resources/js/types/generated.d.ts"
-	routesPath = "resources/js/utils/routes.generated.ts"
+	routesPath = "resources/js/utils/route.ts"
 )
 
 func Generate(root string, routes []web.Route, check bool) error {

@@ -9,7 +9,7 @@ const generatedTypes = [
     'components.d.ts',
     'resources/js/types/nuxt-ui.d.ts',
     'resources/js/types/generated.d.ts',
-    'resources/js/utils/routes.generated.ts',
+    'resources/js/utils/route.ts',
 ]
 
 export default defineConfig(({ mode, isSsrBuild }) => {
