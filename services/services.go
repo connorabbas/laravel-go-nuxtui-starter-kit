@@ -5,12 +5,15 @@ import (
 
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
+	"go.laravel.com/web"
 )
 
-type Services struct{}
+type Services struct {
+	Routes func() []web.Route
+}
 
-func New(env *config.Env, app *laravel.App) Services {
-	return Services{}
+func New(_ *config.Env, app *laravel.App) Services {
+	return Services{Routes: app.Routes}
 }
 
 func From(ctx context.Context) *Services {

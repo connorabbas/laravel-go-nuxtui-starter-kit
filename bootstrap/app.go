@@ -16,6 +16,7 @@ import (
 	"app/jobs"
 	"app/listeners"
 	"app/models"
+	"app/presenters"
 	"app/resources"
 	"app/routes"
 	"app/services"
@@ -63,8 +64,19 @@ func Options() laravel.Options {
 }
 
 func share(r *web.Request) (inertia.Props, error) {
+	var authProps presenters.AuthProps
+	if user := models.CurrentUser(r); user != nil {
+		authProps.User = &presenters.UserSummary{ID: user.AuthIdentifier(), Name: user.Name}
+	}
+
+	var currentRouteName *string
+	if name := r.Route().Name; name != "" {
+		currentRouteName = &name
+	}
+
 	return inertia.Props{
-		"name":   config.From(r).App.Name,
-		"status": r.Session().Get("status"),
+		"name":             config.From(r).App.Name,
+		"auth":             authProps,
+		"currentRouteName": currentRouteName,
 	}, nil
 }

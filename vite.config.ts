@@ -4,7 +4,13 @@ import vue from '@vitejs/plugin-vue'
 import laravel from 'laravel-vite-plugin'
 import { defineConfig, lazyPlugins, loadEnv } from 'vite-plus'
 
-const generatedTypes = ['auto-imports.d.ts', 'components.d.ts', 'resources/js/types/nuxt-ui.d.ts']
+const generatedTypes = [
+    'auto-imports.d.ts',
+    'components.d.ts',
+    'resources/js/types/nuxt-ui.d.ts',
+    'resources/js/types/generated.d.ts',
+    'resources/js/utils/routes.generated.ts',
+]
 
 export default defineConfig(({ mode, isSsrBuild }) => {
     // https://vite.dev/config/#using-environment-variables-in-config
