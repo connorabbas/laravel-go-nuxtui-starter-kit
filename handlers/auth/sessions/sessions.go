@@ -14,13 +14,13 @@ import (
 	appauth "app/handlers/auth"
 )
 
-type login struct {
+type StoreSession struct {
 	Email    string `json:"email" transform:"lowercase"`
 	Password string `json:"password"`
 	Remember bool   `json:"remember"`
 }
 
-func (f *login) Rules() validation.Rules {
+func (f *StoreSession) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Email, rule.Required, rule.Email, rule.Max(255)),
 		rule.Field(&f.Password, rule.Required),
@@ -34,7 +34,7 @@ func Create(r *web.Request) *web.Response {
 }
 
 func Store(r *web.Request) *web.Response {
-	form, err := r.Validate[login]()
+	form, err := r.Validate[StoreSession]()
 	if err != nil {
 		return web.Fail(err)
 	}

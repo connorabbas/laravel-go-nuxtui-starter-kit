@@ -17,21 +17,21 @@ import (
 	"app/presenters"
 )
 
-type resetEmail struct {
+type CreatePasswordReset struct {
 	Email string `json:"email" transform:"lowercase"`
 }
 
-func (f *resetEmail) Rules() validation.Rules {
+func (f *CreatePasswordReset) Rules() validation.Rules {
 	return validation.For(f, rule.Field(&f.Email, rule.Email, rule.Max(255)))
 }
 
-type newPassword struct {
+type StorePasswordReset struct {
 	Token    string `json:"token"`
 	Email    string `json:"email" transform:"lowercase"`
 	Password string `json:"password"`
 }
 
-func (f *newPassword) Rules() validation.Rules {
+func (f *StorePasswordReset) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Token, rule.Required),
 		rule.Field(&f.Email, rule.Required, rule.Email, rule.Max(255)),
@@ -43,7 +43,7 @@ func Create(r *web.Request) *web.Response {
 	const pageComponent = "auth/ResetPassword"
 	head.Merge(r, head.Head{Title: "Reset password", Description: "Choose a secure password for your account."})
 
-	query, err := r.Query[resetEmail]()
+	query, err := r.Query[CreatePasswordReset]()
 	if err != nil {
 		if web.StatusOf(err) == http.StatusBadRequest {
 			return inertia.Render(pageComponent, inertia.Props{"reset": nil})
@@ -67,7 +67,7 @@ func Create(r *web.Request) *web.Response {
 }
 
 func Store(r *web.Request) *web.Response {
-	form, err := r.Validate[newPassword]()
+	form, err := r.Validate[StorePasswordReset]()
 	if err != nil {
 		return web.Fail(err)
 	}

@@ -17,11 +17,11 @@ import (
 	"app/models"
 )
 
-type requestLink struct {
+type StoreResetLink struct {
 	Email string `json:"email" transform:"lowercase"`
 }
 
-func (f *requestLink) Rules() validation.Rules {
+func (f *StoreResetLink) Rules() validation.Rules {
 	return validation.For(f, rule.Field(&f.Email, rule.Required, rule.Email, rule.Max(255)))
 }
 
@@ -33,7 +33,7 @@ func Create(r *web.Request) *web.Response {
 
 func Store(r *web.Request) *web.Response {
 	ip := r.IP()
-	form, err := r.Validate[requestLink]()
+	form, err := r.Validate[StoreResetLink]()
 	if err != nil {
 		return web.Fail(err)
 	}

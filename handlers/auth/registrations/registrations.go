@@ -16,13 +16,13 @@ import (
 
 const emailTaken = "The email has already been taken."
 
-type registration struct {
+type StoreRegistration struct {
 	Name     string `json:"name"`
 	Email    string `json:"email" transform:"lowercase"`
 	Password string `json:"password"`
 }
 
-func (f *registration) Rules() validation.Rules {
+func (f *StoreRegistration) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Name, rule.Required, rule.Max(255)),
 		rule.Field(&f.Email, rule.Required, rule.Email, rule.Max(255), model.Unique[models.User]().Message(emailTaken)),
@@ -37,7 +37,7 @@ func Create(r *web.Request) *web.Response {
 }
 
 func Store(r *web.Request) *web.Response {
-	form, err := r.Validate[registration]()
+	form, err := r.Validate[StoreRegistration]()
 	if err != nil {
 		return web.Fail(err)
 	}
