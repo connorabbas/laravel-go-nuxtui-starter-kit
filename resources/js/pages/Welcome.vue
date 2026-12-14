@@ -11,7 +11,7 @@ const page = usePage()
 <template>
     <main class="flex min-h-screen items-center bg-default py-12 text-default">
         <UContainer class="w-full max-w-lg">
-            <UCard variant="subtle">
+            <UCard variant="outline">
                 <div class="flex flex-col items-start gap-6">
                     <div class="flex w-full flex-wrap items-center justify-between gap-4">
                         <img

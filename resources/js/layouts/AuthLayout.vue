@@ -20,7 +20,7 @@ import { route } from '@/utils/route'
 
         <div class="flex w-full max-w-md flex-col gap-4">
             <FlashAlerts />
-            <UPageCard variant="subtle">
+            <UPageCard variant="outline">
                 <slot />
             </UPageCard>
         </div>
