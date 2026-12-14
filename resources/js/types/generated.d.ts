@@ -5,6 +5,11 @@ export interface AuthProps {
     user: UserSummary | null;
 }
 
+// From presenters/error.go
+export interface ErrorPage {
+    error: PageError;
+}
+
 // From presenters/flash.go
 export interface Flash {
     id: string;
@@ -18,6 +23,12 @@ export type FlashPresentation = "alert" | "toast";
 
 // From presenters/flash.go
 export type FlashTone = "error" | "info" | "success" | "warning";
+
+// From presenters/error.go
+export interface PageError {
+    status: number;
+    message: string;
+}
 
 // From presenters/password_reset.go
 export interface ResetCredentials {

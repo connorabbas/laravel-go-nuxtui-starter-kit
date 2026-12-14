@@ -1,16 +1,12 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3'
 
+import type { ErrorPage } from '@/types/generated'
 import { route } from '@/utils/route'
 
-const page = usePage()
+defineProps<ErrorPage>()
 
-defineProps<{
-    error: {
-        status: number
-        message: string
-    }
-}>()
+const page = usePage()
 </script>
 
 <template>
