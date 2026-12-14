@@ -17,7 +17,7 @@ import (
 const (
 	forgotPasswordPath = "/forgot-password"
 	resetPasswordPath  = "/reset-password"
-	recoveryNotice     = "If that email has an account, we’ve sent it a reset link."
+	recoveryNotice     = "If that email has an account, we've sent it a reset link."
 	newPassword        = "a new test password"
 )
 

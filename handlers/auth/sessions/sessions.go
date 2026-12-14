@@ -34,10 +34,6 @@ func Create(r *web.Request) *web.Response {
 }
 
 func Store(r *web.Request) *web.Response {
-	if _, err := rate.Attempt(r, "login:ip:"+r.IP(), rate.PerMinute(30)); err != nil {
-		return loginLimitResponse(r, err)
-	}
-
 	form, err := r.Validate[login]()
 	if err != nil {
 		return web.Fail(err)

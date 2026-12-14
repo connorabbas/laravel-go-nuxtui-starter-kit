@@ -1,15 +1,12 @@
 package registrations
 
 import (
-	"errors"
-
 	"go.laravel.com/auth"
 	"go.laravel.com/db"
 	"go.laravel.com/hash"
 	"go.laravel.com/head"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
-	"go.laravel.com/rate"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -40,13 +37,6 @@ func Create(r *web.Request) *web.Response {
 }
 
 func Store(r *web.Request) *web.Response {
-	if _, err := rate.Attempt(r, "register:ip:"+r.IP(), rate.PerMinute(10)); err != nil {
-		if limited, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok && !r.ExpectsJSON() {
-			return web.Fail(limited.On("email", "Too many registration attempts. Please try again in :seconds seconds."))
-		}
-		return web.Fail(err)
-	}
-
 	form, err := r.Validate[registration]()
 	if err != nil {
 		return web.Fail(err)

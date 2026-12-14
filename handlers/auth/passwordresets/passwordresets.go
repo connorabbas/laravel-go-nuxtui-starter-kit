@@ -8,7 +8,6 @@ import (
 	"go.laravel.com/hash"
 	"go.laravel.com/head"
 	"go.laravel.com/inertia"
-	"go.laravel.com/rate"
 	"go.laravel.com/str"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
@@ -68,13 +67,6 @@ func Create(r *web.Request) *web.Response {
 }
 
 func Store(r *web.Request) *web.Response {
-	if _, err := rate.Attempt(r, "password-reset:ip:"+r.IP(), rate.PerMinute(10)); err != nil {
-		if limited, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok && !r.ExpectsJSON() {
-			return web.Fail(limited.On("email", "Too many reset attempts. Please try again in :seconds seconds."))
-		}
-		return web.Fail(err)
-	}
-
 	form, err := r.Validate[newPassword]()
 	if err != nil {
 		return web.Fail(err)

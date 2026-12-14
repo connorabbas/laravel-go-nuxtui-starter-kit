@@ -5,9 +5,11 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
+	"go.laravel.com/middleware"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	appauth "app/handlers/auth"
 	"app/handlers/auth/passwordresets"
 	"app/handlers/auth/registrations"
 	"app/handlers/auth/resetlinks"
@@ -22,17 +24,28 @@ func Web(route *routing.Router, cfg *config.Config) {
 	authRoutes := route.Name("auth.")
 	authRoutes.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
 		route.Get("/login", sessions.Create).Name("login.create")
-		route.Post("/login", sessions.Store).Name("login.store")
+		route.Post("/login", sessions.Store).Middleware(appauth.ThrottleForm(
+			middleware.ThrottlePerMinute(30).WithBucket("login"),
+			"Too many login attempts. Please try again in :seconds seconds.",
+		)).Name("login.store")
 		route.Get("/register", registrations.Create).Name("register.create")
-		route.Post("/register", registrations.Store).Name("register.store")
+		route.Post("/register", registrations.Store).Middleware(appauth.ThrottleForm(
+			middleware.ThrottlePerMinute(10).WithBucket("register"),
+			"Too many registration attempts. Please try again in :seconds seconds.",
+		)).Name("register.store")
 		route.Get("/forgot-password", resetlinks.Create).Name("password.request")
-		route.Post("/forgot-password", resetlinks.Store).Name("password.email")
+		route.Post("/forgot-password", resetlinks.Store).Middleware(appauth.ThrottleResetLink(
+			middleware.ThrottlePerMinute(30).WithBucket("reset-link"),
+		)).Name("password.email")
 	})
 
 	resetRoutes := route.Middleware(web.MiddlewareFunc(protectResetResponse), auth.RedirectIfAuthenticated{})
 	// Laravel's password broker looks up this exact route name for emailed links.
 	resetRoutes.Get("/reset-password/{token}", passwordresets.Create).Name("password.reset")
-	resetRoutes.Name("auth.").Post("/reset-password", passwordresets.Store).Name("password.update")
+	resetRoutes.Name("auth.").Post("/reset-password", passwordresets.Store).Middleware(appauth.ThrottleForm(
+		middleware.ThrottlePerMinute(10).WithBucket("password-reset"),
+		"Too many reset attempts. Please try again in :seconds seconds.",
+	)).Name("password.update")
 
 	authRoutes.Post("/logout", sessions.Destroy).Middleware(auth.Authenticate{}).Name("logout")
 	route.Get("/dashboard", dashboard.Show).Middleware(auth.Authenticate{}).Name("dashboard")
