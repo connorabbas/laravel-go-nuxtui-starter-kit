@@ -51,8 +51,12 @@ func Options() laravel.Options {
 			})
 			m.Web.Append(web.MiddlewareFunc(encryptSignedInHistory))
 		},
-		Errors: web.Errors{Render: renderError, Respond: respondToError},
-		Views:  resources.Views,
+		Errors: web.Errors{
+			Render:    renderError,
+			Respond:   respondToError,
+			DontFlash: []string{"token"},
+		},
+		Views: resources.Views,
 
 		Drivers:    []db.Driver{postgres.Driver},
 		Migrations: migrations.All,

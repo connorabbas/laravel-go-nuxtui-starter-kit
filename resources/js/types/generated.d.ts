@@ -19,6 +19,17 @@ export type FlashPresentation = "alert" | "toast";
 // From presenters/flash.go
 export type FlashTone = "error" | "info" | "success" | "warning";
 
+// From presenters/password_reset.go
+export interface ResetCredentials {
+    token: string;
+    email: string;
+}
+
+// From presenters/password_reset.go
+export interface ResetPasswordPage {
+    reset: ResetCredentials | null;
+}
+
 // From presenters/auth.go
 export interface UserSummary {
     id: string;

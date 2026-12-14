@@ -48,6 +48,15 @@ const password = ref('')
                     required
                     :error="errors.password"
                 >
+                    <template #hint>
+                        <Link
+                            :href="route('auth.password.request')"
+                            class="font-medium text-primary hover:underline"
+                        >
+                            Forgot password?
+                        </Link>
+                    </template>
+
                     <PasswordInput
                         v-model="password"
                         name="password"

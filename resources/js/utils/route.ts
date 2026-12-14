@@ -4,10 +4,14 @@ export const routes = {
     ["auth.login.create"]: { path: "/login", methods: ["GET","HEAD"] },
     ["auth.login.store"]: { path: "/login", methods: ["POST"] },
     ["auth.logout"]: { path: "/logout", methods: ["POST"] },
+    ["auth.password.email"]: { path: "/forgot-password", methods: ["POST"] },
+    ["auth.password.request"]: { path: "/forgot-password", methods: ["GET","HEAD"] },
+    ["auth.password.update"]: { path: "/reset-password", methods: ["POST"] },
     ["auth.register.create"]: { path: "/register", methods: ["GET","HEAD"] },
     ["auth.register.store"]: { path: "/register", methods: ["POST"] },
     ["dashboard"]: { path: "/dashboard", methods: ["GET","HEAD"] },
     ["home"]: { path: "/", methods: ["GET","HEAD"] },
+    ["password.reset"]: { path: "/reset-password/{token}", methods: ["GET","HEAD"] },
 } as const
 
 type RouteName = keyof typeof routes
