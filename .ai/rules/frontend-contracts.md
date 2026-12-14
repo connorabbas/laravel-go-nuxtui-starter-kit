@@ -16,7 +16,6 @@ Keep frontend-facing Go structs in `presenters/`. They are the source of truth f
 - Always-present nullable values use a pointer without `omitempty` so the page receives `null`. Use `omitempty` only when omission is intentional, and remember it also drops `false` and `0`.
 - Send IDs that may exceed JavaScript's safe integer range as decimal strings. Keep timestamps as RFC 3339 strings when a page needs them.
 - Map models to summaries instead of rendering them directly when the shape is a stable contract. Shared auth props expose `user` as `*UserSummary` (`json:"user"`), which contains only string `id` and `name`. Guests receive a null `user`; credentials, tokens, and unused private fields never leave the server.
-- Page structs implement `Component() string` and are rendered with `inertia.RenderPage`. Pages without local props are rendered with `inertia.Render` and need no presenter.
 - Do not add pagination wrappers or speculative fields until a page consumes them.
 
 ## Generate the TypeScript outputs
