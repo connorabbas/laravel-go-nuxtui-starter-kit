@@ -144,9 +144,20 @@ func TestPasswordRecoveryRatesAreIndependent(t *testing.T) {
 		guest.PostJSON(resetPasswordPath, nil).AssertUnprocessable()
 	}
 	guest.PostJSON(resetPasswordPath, nil).AssertTooManyRequests()
+	guest.From(resetPasswordPath).Post(resetPasswordPath, nil).
+		AssertInvalidMessage("email", "Too many reset attempts.")
 	guest.WithIP("192.0.2.2").Post(forgotPasswordPath, url.Values{"email": {authEmail}}).
 		AssertRedirect(forgotPasswordPath).AssertFlash("message.message", recoveryNotice)
 	emails.AssertQueuedTimes[auth.ResetPasswordEmail](1)
+}
+
+func TestResetLinkIPLimitKeepsTheGenericNoticeForJSON(t *testing.T) {
+	client := tests.New(t)
+	for range 30 {
+		client.PostJSON(forgotPasswordPath, nil).AssertUnprocessable()
+	}
+	client.PostJSON(forgotPasswordPath, nil).
+		AssertRedirect(forgotPasswordPath).AssertFlash("message.message", recoveryNotice)
 }
 
 func TestPasswordRecoveryQueuesOneUsableLinkForConcurrentRequests(t *testing.T) {

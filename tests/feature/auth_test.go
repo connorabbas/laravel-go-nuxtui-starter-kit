@@ -168,13 +168,13 @@ func TestLoginAndRegistrationHaveSeparateIPLimits(t *testing.T) {
 	for range 30 {
 		client.PostJSON(loginPath, nil).AssertUnprocessable()
 	}
-	client.PostJSON(loginPath, nil).AssertTooManyRequests()
+	client.PostJSON(loginPath, nil).AssertTooManyRequests().AssertHeader("X-RateLimit-Remaining", "0")
 	client.From(loginPath).Post(loginPath, nil).AssertInvalidMessage("email", "Too many login attempts.")
 
 	for range 10 {
 		client.PostJSON(registerPath, nil).AssertUnprocessable()
 	}
-	client.PostJSON(registerPath, nil).AssertTooManyRequests()
+	client.PostJSON(registerPath, nil).AssertTooManyRequests().AssertHeader("X-RateLimit-Remaining", "0")
 	client.From(registerPath).Post(registerPath, nil).AssertInvalidMessage("email", "Too many registration attempts.")
 	client.WithIP("192.0.2.2").PostJSON(registerPath, nil).AssertUnprocessable()
 	client.WithIP("192.0.2.2").PostJSON(loginPath, nil).AssertUnprocessable()
