@@ -59,7 +59,7 @@ export default defineConfig(({ mode, isSsrBuild }) => {
                 autoImport: false,
                 icon: {
                     clientBundle: {
-                        icons: ['simple-icons:github'],
+                        icons: ['simple-icons:github', 'simple-icons:laravel'],
                         scan: {
                             globInclude: ['resources/js/**/*.{vue,ts,js}'],
                         },

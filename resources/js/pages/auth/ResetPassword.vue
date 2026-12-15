@@ -3,7 +3,7 @@ import { Form, Link } from '@inertiajs/vue3'
 import { ref } from 'vue'
 
 import PasswordInput from '@/components/PasswordInput.vue'
-import AuthLayout from '@/layouts/AuthLayout.vue'
+import AuthLayout from '@/layouts/Auth.vue'
 import type { ResetPasswordPage } from '@/types/generated'
 import { route } from '@/utils/route'
 

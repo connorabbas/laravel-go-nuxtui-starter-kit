@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Form, Link } from '@inertiajs/vue3'
 
-import AuthLayout from '@/layouts/AuthLayout.vue'
+import AuthLayout from '@/layouts/Auth.vue'
 import { route } from '@/utils/route'
 </script>
 
