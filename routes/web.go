@@ -39,7 +39,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 		)).Name("password.email")
 	})
 
-	resetRoutes := route.Middleware(web.MiddlewareFunc(protectResetResponse), auth.RedirectIfAuthenticated{})
+	resetRoutes := route.Middleware(web.MiddlewareFunc(func(r *web.Request, next web.Next) *web.Response {
+		return next(r).
+			WithHeader("Cache-Control", "no-store").
+			WithHeader("Referrer-Policy", "same-origin")
+	}), auth.RedirectIfAuthenticated{})
 	// Laravel's password broker looks up this exact route name for emailed links.
 	resetRoutes.Get("/reset-password/{token}", passwordresets.Create).Name("password.reset")
 	resetRoutes.Name("auth.").Post("/reset-password", passwordresets.Store).Middleware(appauth.ThrottleForm(
@@ -53,10 +57,4 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Fallback(func(*web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)
 	})
-}
-
-func protectResetResponse(r *web.Request, next web.Next) *web.Response {
-	return next(r).
-		WithHeader("Cache-Control", "no-store").
-		WithHeader("Referrer-Policy", "same-origin")
 }
