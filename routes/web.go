@@ -9,12 +9,14 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/handlers/appearance"
 	appauth "app/handlers/auth"
 	"app/handlers/auth/passwordresets"
 	"app/handlers/auth/registrations"
 	"app/handlers/auth/resetlinks"
 	"app/handlers/auth/sessions"
 	"app/handlers/dashboard"
+	"app/handlers/settings"
 	"app/handlers/welcome"
 )
 
@@ -52,7 +54,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 	)).Name("password.update")
 
 	authRoutes.Post("/logout", sessions.Destroy).Middleware(auth.Authenticate{}).Name("logout")
-	route.Get("/dashboard", dashboard.Show).Middleware(auth.Authenticate{}).Name("dashboard")
+	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
+		route.Get("/dashboard", dashboard.Show).Name("dashboard")
+		route.Get("/settings", settings.Show).Name("settings")
+		route.Get("/settings/appearance", appearance.Edit).Name("appearance.edit")
+	})
 
 	route.Fallback(func(*web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)

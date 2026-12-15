@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import AppShell from '@/layouts/AppShell.vue'
+import AppLayout from '@/layouts/app/Index.vue'
 </script>
 
 <template>
-    <AppShell>
+    <AppLayout title="Dashboard">
         <UPage>
             <UPageHeader
                 title="Dashboard"
@@ -18,5 +18,5 @@ import AppShell from '@/layouts/AppShell.vue'
                 />
             </UPageBody>
         </UPage>
-    </AppShell>
+    </AppLayout>
 </template>
