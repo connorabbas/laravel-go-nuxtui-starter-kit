@@ -17,6 +17,12 @@ withDefaults(
 const { currentRoute } = useAppLayout()
 const items = computed<NavigationMenuItem[]>(() => [
     {
+        label: 'Password',
+        icon: 'i-lucide-key-round',
+        to: route('settings.password.edit'),
+        active: currentRoute.value === 'settings.password.edit',
+    },
+    {
         label: 'Appearance',
         icon: 'i-lucide-palette',
         to: route('appearance.edit'),

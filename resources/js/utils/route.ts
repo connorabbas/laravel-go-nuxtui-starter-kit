@@ -14,6 +14,8 @@ export const routes = {
     ["home"]: { path: "/", methods: ["GET","HEAD"] },
     ["password.reset"]: { path: "/reset-password/{token}", methods: ["GET","HEAD"] },
     ["settings"]: { path: "/settings", methods: ["GET","HEAD"] },
+    ["settings.password.edit"]: { path: "/settings/password", methods: ["GET","HEAD"] },
+    ["settings.password.update"]: { path: "/settings/password", methods: ["PUT"] },
 } as const
 
 type RouteName = keyof typeof routes

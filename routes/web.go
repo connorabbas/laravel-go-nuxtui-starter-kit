@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/handlers/accountpassword"
 	"app/handlers/appearance"
 	appauth "app/handlers/auth"
 	"app/handlers/auth/passwordresets"
@@ -58,6 +59,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/dashboard", dashboard.Show).Name("dashboard")
 		route.Get("/settings", settings.Show).Name("settings")
 		route.Get("/settings/appearance", appearance.Edit).Name("appearance.edit")
+		route.Get("/settings/password", accountpassword.Edit).Name("settings.password.edit")
+		route.Put("/settings/password", accountpassword.Update).Name("settings.password.update")
 	})
 
 	route.Fallback(func(*web.Request) *web.Response {
