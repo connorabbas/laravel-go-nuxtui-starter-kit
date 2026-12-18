@@ -30,13 +30,8 @@ export default defineConfig(({ mode, isSsrBuild }) => {
             semi: false,
             singleAttributePerLine: true,
             htmlWhitespaceSensitivity: 'ignore',
-            ignorePatterns: [
-                '**/*.md',
-                'resources/views/**',
-                'docker-compose*.yml',
-                '.devcontainer/**',
-                ...generatedTypes,
-            ],
+            overrides: [{ files: ['**/*.yml', '**/*.yaml'], options: { tabWidth: 2, singleQuote: false } }],
+            ignorePatterns: ['**/*.md', 'resources/views/**', '.devcontainer/**', ...generatedTypes],
         },
         plugins: lazyPlugins(() => [
             laravel({
