@@ -61,6 +61,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/settings", settings.Show).Name("settings")
 		route.Get("/settings/profile", profile.Edit).Name("profile.edit")
 		route.Patch("/settings/profile", profile.Update).Name("profile.update")
+		route.Delete("/settings/profile", profile.Destroy).Name("profile.destroy")
 		route.Get("/settings/appearance", appearance.Edit).Name("appearance.edit")
 		route.Get("/settings/password", accountpassword.Edit).Name("settings.password.edit")
 		route.Put("/settings/password", accountpassword.Update).Name("settings.password.update")

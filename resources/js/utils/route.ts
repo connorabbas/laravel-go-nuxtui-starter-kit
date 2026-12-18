@@ -13,6 +13,7 @@ export const routes = {
     ["dashboard"]: { path: "/dashboard", methods: ["GET","HEAD"] },
     ["home"]: { path: "/", methods: ["GET","HEAD"] },
     ["password.reset"]: { path: "/reset-password/{token}", methods: ["GET","HEAD"] },
+    ["profile.destroy"]: { path: "/settings/profile", methods: ["DELETE"] },
     ["profile.edit"]: { path: "/settings/profile", methods: ["GET","HEAD"] },
     ["profile.update"]: { path: "/settings/profile", methods: ["PATCH"] },
     ["settings"]: { path: "/settings", methods: ["GET","HEAD"] },

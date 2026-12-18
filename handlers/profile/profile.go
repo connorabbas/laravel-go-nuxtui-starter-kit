@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 
+	"go.laravel.com/auth"
 	"go.laravel.com/db"
 	"go.laravel.com/head"
 	"go.laravel.com/inertia"
@@ -20,6 +21,7 @@ import (
 )
 
 const emailTaken = "The email has already been taken."
+const incorrectPassword = "The provided password does not match your current password."
 
 type UpdateProfile struct {
 	Name  string `json:"name"`
@@ -32,6 +34,16 @@ func (f *UpdateProfile) Rules(r *web.Request) (validation.Rules, error) {
 		rule.Field(&f.Email, rule.Required, rule.Email, rule.Max(255),
 			model.Unique[models.User]().Ignore(models.CurrentUser(r)).Message(emailTaken)),
 	), nil
+}
+
+type DeleteProfile struct {
+	Password string `json:"password"`
+}
+
+func (f *DeleteProfile) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Password, rule.Required, auth.CurrentPassword.Message(incorrectPassword)),
+	)
 }
 
 func Edit(r *web.Request) *web.Response {
@@ -96,4 +108,39 @@ func Update(r *web.Request) *web.Response {
 
 	inertia.Flash(r, "message", message)
 	return web.RedirectRoute("profile.edit")
+}
+
+func Destroy(r *web.Request) *web.Response {
+	if _, err := r.Validate[DeleteProfile](); err != nil {
+		return web.Fail(err)
+	}
+
+	user := models.CurrentUser(r)
+	deleted, err := model.Query[models.User]().
+		WhereEq("id", user.ID).
+		WhereEq("password", user.AuthPassword()).
+		Delete(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if deleted == 0 {
+		return web.Invalid("password", incorrectPassword)
+	}
+
+	if err := auth.Logout(r); err != nil {
+		r.Report(err)
+		if err := auth.LogoutCurrentDevice(r); err != nil {
+			return web.Fail(err)
+		}
+	}
+	r.Session().DestroyOtherSessions(user.AuthIdentifier())
+	inertia.ClearHistory(r)
+	inertia.Flash(r, "message", presenters.Flash{
+		ID:           str.UUID(),
+		Presentation: presenters.FlashAlert,
+		Tone:         presenters.ToneSuccess,
+		Message:      "Your account has been deleted.",
+	})
+
+	return web.RedirectRoute("home")
 }
