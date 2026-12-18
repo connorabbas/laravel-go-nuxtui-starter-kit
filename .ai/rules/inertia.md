@@ -23,7 +23,7 @@ Update `resources/js/types/global.d.ts` whenever a shared prop or the flash shap
 `Share` runs before every handler, so redirect after signing in or out rather than rendering another page in the same request. Enable `EncryptHistory` only for signed-in responses on secure origins (HTTPS or localhost), and call `inertia.ClearHistory(r)` after logout; Web Crypto is unavailable on a plain HTTP custom hostname.
 
 ## Render and title pages
-`inertia.Render` is for pages that use only shared props; `inertia.RenderPage` is for pages with typed local props from `presenters/`. Component names resolve to `resources/js/pages/<name>.vue` with exact casing.
+Call `inertia.Render` with the Vue page name directly in the handler, for example `inertia.Render("auth/VerifyEmail", inertia.Props{"email": page.Email})`. Component names resolve to `resources/js/pages/<name>.vue` with exact casing. Map typed local presenter fields to `inertia.Props` using their JSON names. Do not use `inertia.RenderPage` or add `Component()` methods to presenters.
 
 Set page titles and metadata on the server with `head.Merge`; `serverHead: true` means no client-side title callback and no `AppHead.vue`. Resolve client and server pages from the same `resources/js/pages` directory.
 

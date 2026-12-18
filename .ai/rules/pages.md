@@ -6,12 +6,12 @@ paths:
 # Pages
 
 ## The file path is the component name
-A page's path under `resources/js/pages/` is its Inertia component name, with exact casing. `inertia.Render("Dashboard")` resolves `pages/Dashboard.vue`, `inertia.RenderPage` with `Component() string { return "auth/Login" }` resolves `pages/auth/Login.vue`, and `settings/appearance/Edit` resolves `pages/settings/appearance/Edit.vue`.
+A page's path under `resources/js/pages/` is its Inertia component name, with exact casing. Handlers name the page directly in `inertia.Render`: `"Dashboard"` resolves `pages/Dashboard.vue`, `"auth/Login"` resolves `pages/auth/Login.vue`, and `"settings/appearance/Edit"` resolves `pages/settings/appearance/Edit.vue`.
 
 Use resource/action names (`Index`, `Show`, `Edit`) for resource screens and conventional standalone names for the fixed starter pages: `Welcome`, `Dashboard`, `Error`, `auth/Login`, `auth/Register`, `auth/ForgotPassword`, and `auth/ResetPassword`. Do not add casing variants or duplicate pages for a single component name.
 
 ## Type only real page props
-Pages rendered with `inertia.RenderPage` declare `defineProps<...>()` using the presenter type generated into `@/types/generated`. Pages rendered with `inertia.Render` have no local props and must not declare empty or speculative `defineProps`.
+Pages with local props declare `defineProps<...>()` using the presenter type generated into `@/types/generated`. Pages that only use shared props must not declare empty or speculative `defineProps`.
 
 Read shared props such as `auth.user`, `name`, and `currentRouteName` through `usePage()`, relying on the `@inertiajs/core` augmentation in `resources/js/types/global.d.ts`. Do not redeclare shared props or add a generic solely for them. Props arrive as JSON values: IDs are strings when they can exceed JavaScript's safe range, and no model methods exist on the client.
 
