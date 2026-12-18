@@ -47,3 +47,8 @@ export interface UserSummary {
     name: string;
 }
 
+// From presenters/verification.go
+export interface VerifyEmailPage {
+    email: string;
+}
+

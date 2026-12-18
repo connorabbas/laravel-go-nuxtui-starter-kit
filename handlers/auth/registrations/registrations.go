@@ -7,11 +7,14 @@ import (
 	"go.laravel.com/head"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
+	"go.laravel.com/str"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/handlers/auth/verificationlinks"
 	"app/models"
+	"app/presenters"
 )
 
 const emailTaken = "The email has already been taken."
@@ -59,5 +62,15 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.RedirectRoute("dashboard")
+	if err := verificationlinks.Send(r, &user); err != nil {
+		r.Report(err)
+		inertia.Flash(r, "message", presenters.Flash{
+			ID:           str.UUID(),
+			Presentation: presenters.FlashAlert,
+			Tone:         presenters.ToneWarning,
+			Message:      "Your account was created, but we couldn't send a verification link. Please try resending it.",
+		})
+	}
+
+	return web.RedirectRoute("verification.notice")
 }

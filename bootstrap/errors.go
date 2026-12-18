@@ -16,6 +16,15 @@ import (
 	"app/presenters"
 )
 
+func verificationLinkHeaders(r *web.Request, next web.Next) *web.Response {
+	response := next(r)
+	if r.RouteIs("verification.verify") {
+		response.WithHeader("Cache-Control", "no-store").
+			WithHeader("Referrer-Policy", "same-origin")
+	}
+	return response
+}
+
 func renderError(r *web.Request, err error) *web.Response {
 	if errors.Is(err, middleware.ErrCSRFTokenMismatch) && r.HasSession() &&
 		r.Header.Get("X-Inertia") != "" && !r.ExpectsJSON() {

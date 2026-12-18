@@ -45,6 +45,7 @@ func Options() laravel.Options {
 
 			m.Web.Append(auth.Session[models.User]{})
 
+			m.Web.Append(web.MiddlewareFunc(verificationLinkHeaders))
 			m.Web.Append(inertia.Middleware{
 				Share:     share,
 				ErrorPage: "Error",
@@ -57,6 +58,7 @@ func Options() laravel.Options {
 			DontFlash: []string{"token"},
 		},
 		Views: resources.Views,
+		Users: []laravel.UserProvider{laravel.Users[models.User](models.Users{})},
 
 		Drivers:    []db.Driver{postgres.Driver},
 		Migrations: migrations.All,
