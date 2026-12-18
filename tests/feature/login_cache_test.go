@@ -37,8 +37,7 @@ func TestLoginSucceedsWhenClearingTheRateLimitFails(t *testing.T) {
 		laraveltest.RefreshDatabase,
 	)
 
-	client.Post(registerPath, registrationForm(authEmail)).AssertRedirect("/dashboard")
-	client.Post(logoutPath, nil).AssertRedirect("/")
+	createVerifiedAccount(t, client, authEmail)
 	client.Get("/dashboard?tab=intended").AssertRedirect(loginPath)
 	client.Post(loginPath, loginForm(authEmail, authPassword)).
 		AssertRedirect("/dashboard?tab=intended").

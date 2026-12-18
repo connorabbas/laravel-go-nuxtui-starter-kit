@@ -27,7 +27,8 @@ func TestPasswordRecoveryQueuesALinkAndRevokesOtherCredentials(t *testing.T) {
 		"SESSION_DRIVER": "database",
 	}))
 	emails := mailtest.New(desktop)
-	desktop.Post(registerPath, registrationForm(authEmail)).AssertRedirect("/dashboard")
+	createVerifiedAccount(t, desktop, authEmail)
+	desktop.Post(loginPath, loginForm(authEmail, authPassword)).AssertAuthenticated()
 
 	phone := desktop.NewBrowser()
 	remember := loginForm(authEmail, authPassword)
@@ -83,7 +84,7 @@ func TestPasswordRecoveryQueuesALinkAndRevokesOtherCredentials(t *testing.T) {
 func TestPasswordRecoveryUsesTheSameNoticeAndExpiresOrReplacesLinks(t *testing.T) {
 	client := tests.New(t)
 	emails := mailtest.New(client)
-	client.Post(registerPath, registrationForm(authEmail)).AssertRedirect("/dashboard")
+	createVerifiedAccount(t, client, authEmail)
 	guest := client.NewBrowser()
 
 	guest.From(forgotPasswordPath).Post(forgotPasswordPath, url.Values{"email": {"not-an-email"}}).
@@ -127,7 +128,7 @@ func TestPasswordRecoveryRatesAreIndependent(t *testing.T) {
 		guest.Post(forgotPasswordPath, url.Values{"email": {authEmail}}).
 			AssertRedirect(forgotPasswordPath).AssertFlash("message.message", recoveryNotice)
 	}
-	client.Post(registerPath, registrationForm(authEmail)).AssertRedirect("/dashboard")
+	createVerifiedAccount(t, client, authEmail)
 	guest.Post(forgotPasswordPath, url.Values{"email": {"TAYLOR@example.com"}}).
 		AssertRedirect(forgotPasswordPath).AssertFlash("message.message", recoveryNotice)
 	emails.AssertQueuedTimes[auth.ResetPasswordEmail](0)
@@ -135,7 +136,7 @@ func TestPasswordRecoveryRatesAreIndependent(t *testing.T) {
 	for range 24 {
 		guest.From(forgotPasswordPath).Post(forgotPasswordPath, nil).AssertInvalid("email")
 	}
-	client.NewBrowser().Post(registerPath, registrationForm("other@example.com")).AssertRedirect("/dashboard")
+	createVerifiedAccount(t, client, "other@example.com")
 	guest.Post(forgotPasswordPath, url.Values{"email": {"other@example.com"}}).
 		AssertRedirect(forgotPasswordPath).AssertFlash("message.message", recoveryNotice)
 	emails.AssertQueuedTimes[auth.ResetPasswordEmail](0)
@@ -163,7 +164,7 @@ func TestResetLinkIPLimitKeepsTheGenericNoticeForJSON(t *testing.T) {
 func TestPasswordRecoveryQueuesOneUsableLinkForConcurrentRequests(t *testing.T) {
 	client := tests.New(t, laraveltest.Env(map[string]string{"CACHE_STORE": "database"}))
 	emails := mailtest.New(client)
-	client.Post(registerPath, registrationForm(authEmail)).AssertRedirect("/dashboard")
+	createVerifiedAccount(t, client, authEmail)
 
 	form := url.Values{"email": {authEmail}}
 	start := make(chan struct{})
@@ -190,7 +191,7 @@ func TestPasswordRecoveryQueuesOneUsableLinkForConcurrentRequests(t *testing.T) 
 func TestPasswordRecoveryAllowsOnlyOneConcurrentTokenConsumer(t *testing.T) {
 	client := tests.New(t, laraveltest.Env(map[string]string{"CACHE_STORE": "database"}))
 	emails := mailtest.New(client)
-	client.Post(registerPath, registrationForm(authEmail)).AssertRedirect("/dashboard")
+	createVerifiedAccount(t, client, authEmail)
 	client.NewBrowser().Post(forgotPasswordPath, url.Values{"email": {authEmail}}).
 		AssertRedirect(forgotPasswordPath)
 	link := queuedResetLink(t, emails, authEmail)

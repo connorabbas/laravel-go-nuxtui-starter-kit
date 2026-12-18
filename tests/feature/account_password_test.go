@@ -33,7 +33,8 @@ func TestAccountPasswordValidatesBeforeChangingCredentials(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			browser := tests.New(t)
-			browser.Post(registerPath, registrationForm(authEmail)).AssertRedirect("/dashboard")
+			createVerifiedAccount(t, browser, authEmail)
+			browser.Post(loginPath, loginForm(authEmail, authPassword)).AssertAuthenticated()
 			browser.From(accountPasswordPath).
 				Put(accountPasswordPath, accountPasswordForm(test.current, test.password, test.confirmation)).
 				AssertRedirect(accountPasswordPath).AssertInvalid(test.field).AssertAuthenticated().
@@ -49,7 +50,8 @@ func TestAccountPasswordValidatesBeforeChangingCredentials(t *testing.T) {
 
 func TestAccountPasswordChangeKeepsCurrentSessionAndRevokesOtherDevices(t *testing.T) {
 	desktop := tests.New(t, laraveltest.Env(map[string]string{"SESSION_DRIVER": "database"}))
-	desktop.Post(registerPath, registrationForm(authEmail)).AssertRedirect("/dashboard")
+	createVerifiedAccount(t, desktop, authEmail)
+	desktop.Post(loginPath, loginForm(authEmail, authPassword)).AssertAuthenticated()
 	desktop.Get(accountPasswordPath).AssertOK().AssertInertia("settings/password/Edit").
 		AssertProp("currentRouteName", "settings.password.edit")
 

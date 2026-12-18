@@ -7,11 +7,15 @@ import (
 	"testing"
 	"time"
 
+	"go.laravel.com/auth"
 	"go.laravel.com/db"
+	"go.laravel.com/factory"
 	"go.laravel.com/hash"
 	"go.laravel.com/laraveltest"
+	"go.laravel.com/mailtest"
 	"go.laravel.com/model"
 
+	"app/database/factories"
 	"app/models"
 	"app/tests"
 )
@@ -26,11 +30,12 @@ const (
 
 func TestRegistrationSignsInAnUnverifiedUser(t *testing.T) {
 	client := tests.New(t)
+	emails := mailtest.New(client)
 	sessionCookie := laraveltest.Config().Session.Cookie
 	guest := client.Get(registerPath).AssertOK().AssertInertia("auth/Register").
 		AssertProp("currentRouteName", "auth.register.create")
 	registered := client.From(registerPath).Post(registerPath, registrationForm("  Taylor@Example.COM  ")).
-		AssertRedirect("/dashboard").
+		AssertRedirect(verificationNoticePath).
 		AssertAuthenticated().
 		AssertCookieMissing("remember_web")
 
@@ -45,8 +50,11 @@ func TestRegistrationSignsInAnUnverifiedUser(t *testing.T) {
 		t.Fatal("registration kept the guest's session ID")
 	}
 
-	client.Get("/dashboard").AssertOK().AssertInertia("Dashboard").
+	client.Get("/dashboard").AssertRedirect(verificationNoticePath).AssertInertia("auth/VerifyEmail").
 		AssertProp("auth.user", map[string]string{"id": user.AuthIdentifier(), "name": "Taylor"})
+	emails.AssertQueuedTimes[auth.VerificationEmail](1)
+	link := queuedVerificationLink(t, emails, authEmail)
+	client.Get(link.RequestURI()).AssertRedirect("/dashboard").AssertInertia("Dashboard")
 	for _, path := range []string{loginPath, registerPath} {
 		client.Get(path).AssertRedirect("/dashboard")
 		client.Post(path, nil).AssertRedirect("/dashboard")
@@ -82,8 +90,7 @@ func TestRegistrationReturnsFieldErrorsWithoutFlashingPasswords(t *testing.T) {
 
 func TestLoginReturnsToIntendedDashboardAndLogoutRotatesSession(t *testing.T) {
 	client := tests.New(t)
-	client.Post(registerPath, registrationForm(authEmail)).AssertRedirect("/dashboard")
-	client.Post(logoutPath, nil).AssertRedirect("/")
+	createVerifiedAccount(t, client, authEmail)
 
 	browser := client.NewBrowser()
 	browser.GetJSON("/dashboard").AssertUnauthorized()
@@ -117,7 +124,8 @@ func TestLoginReturnsToIntendedDashboardAndLogoutRotatesSession(t *testing.T) {
 
 func TestRememberMeRestoresTheSessionAndLogoutRevokesOtherRememberCookies(t *testing.T) {
 	desktop := tests.New(t)
-	desktop.Post(registerPath, registrationForm(authEmail)).AssertRedirect("/dashboard")
+	createVerifiedAccount(t, desktop, authEmail)
+	desktop.Post(loginPath, loginForm(authEmail, authPassword)).AssertAuthenticated()
 	phone := desktop.NewBrowser()
 	form := loginForm(authEmail, authPassword)
 	form.Set("remember", "1")
@@ -134,7 +142,7 @@ func TestRememberMeRestoresTheSessionAndLogoutRevokesOtherRememberCookies(t *tes
 
 func TestLoginCountsOnlyCredentialFailuresForTheNormalizedEmail(t *testing.T) {
 	client := tests.New(t)
-	client.Post(registerPath, registrationForm(authEmail)).AssertRedirect("/dashboard")
+	createVerifiedAccount(t, client, authEmail)
 	guest := client.NewBrowser().From(loginPath)
 	const invalidCredentials = "These credentials do not match our records."
 
@@ -191,4 +199,16 @@ func registrationForm(email string) url.Values {
 
 func loginForm(email, password string) url.Values {
 	return url.Values{"email": {email}, "password": {password}}
+}
+
+func createVerifiedAccount(t *testing.T, client *laraveltest.Client, email string) {
+	t.Helper()
+	password, err := hash.Make(client.Context(), authPassword)
+	if err != nil {
+		t.Fatal(err)
+	}
+	client.Create(factories.User.State(func(_ *factory.Faker, user *models.User) {
+		user.Email = email
+		user.Password = password
+	}))
 }

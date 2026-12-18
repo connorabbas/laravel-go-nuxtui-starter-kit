@@ -37,7 +37,8 @@ func TestExpiredInertiaFormFlashesOnTheFirstDocumentResponse(t *testing.T) {
 
 func TestExpiryNoticeSurvivesTheGuestRedirect(t *testing.T) {
 	client := tests.New(t)
-	client.Post(registerPath, registrationForm(authEmail)).AssertRedirect("/dashboard")
+	createVerifiedAccount(t, client, authEmail)
+	client.Post(loginPath, loginForm(authEmail, authPassword)).AssertAuthenticated()
 	dashboard := client.Get("/dashboard").AssertOK()
 	staleToken := dashboard.Cookie("XSRF-TOKEN").Value
 
