@@ -136,7 +136,8 @@ export default defineConfig(({ mode, isSsrBuild }) => {
                 },
             }),
         ]),
-        ssr: isSsrBuild ? { noExternal: true } : undefined,
+        // Nuxt UI's standalone aliases must resolve through Vite in dev SSR too.
+        ssr: { noExternal: isSsrBuild ? true : ['@nuxt/ui'] },
         server: {
             port: devPort,
             strictPort: true,
