@@ -2,6 +2,7 @@ package models
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"go.laravel.com/auth"
@@ -12,6 +13,34 @@ import (
 
 type Users struct {
 	auth.ModelUsers[User]
+}
+
+var ErrPasswordResetEmailChanged = errors.New("the password reset email is no longer current")
+
+type passwordResetEmailCheckKey struct{}
+
+// WithPasswordResetEmailCheck restricts the password write to the email the reset broker validated.
+func WithPasswordResetEmailCheck(ctx context.Context) context.Context {
+	return context.WithValue(ctx, passwordResetEmailCheckKey{}, true)
+}
+
+func (provider Users) UpdatePassword(ctx context.Context, user *User, hash string) error {
+	if ctx.Value(passwordResetEmailCheckKey{}) == nil {
+		return provider.ModelUsers.UpdatePassword(ctx, user, hash)
+	}
+
+	updated, err := model.Query[User]().
+		WhereEq("id", user.ID).
+		WhereEq("email", user.Email).
+		Update(ctx, db.Values{"password": hash})
+	if err != nil {
+		return fmt.Errorf("update password for reset: %w", err)
+	}
+	if updated == 0 {
+		return ErrPasswordResetEmailChanged
+	}
+	user.Password = hash
+	return nil
 }
 
 type verificationWriteKey struct{}

@@ -72,7 +72,11 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if _, err := auth.ResetPassword[models.User](r, form.Email, form.Token, form.Password); err != nil {
+	resetRequest := r.WithContext(models.WithPasswordResetEmailCheck(r.Context()))
+	if _, err := auth.ResetPassword[models.User](resetRequest, form.Email, form.Token, form.Password); err != nil {
+		if errors.Is(err, models.ErrPasswordResetEmailChanged) {
+			return web.Invalid("email", "This password reset token is invalid.")
+		}
 		if _, invalid := errors.AsType[*web.InputError](err); invalid || r.ExpectsJSON() {
 			return web.Fail(err)
 		}
