@@ -36,9 +36,15 @@ func TestGeneratedTypesMatchInertiaPageProps(t *testing.T) {
 	client := laraveltest.New(t, laravel.Options{
 		Routes: laravel.Routes{Web: func(route *routing.Router, _ *config.Config) {
 			route.Get("/", func(*web.Request) *web.Response {
-				return inertia.RenderPage(wire.Page{
+				page := wire.Page{
 					ID: "9007199254740993", Title: "Example", Hidden: "private",
 					Recorded: time.Date(2026, 12, 11, 0, 0, 0, 0, time.UTC),
+				}
+				return inertia.Render("Welcome", inertia.Props{
+					"id":         page.ID,
+					"heading":    page.Title,
+					"recordedAt": page.Recorded,
+					"nullable":   page.Nullable,
 				})
 			})
 		}},

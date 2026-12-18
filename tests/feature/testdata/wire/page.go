@@ -10,5 +10,3 @@ type Page struct {
 	Optional string    `json:"optional,omitzero"`
 	Nullable *string   `json:"nullable"`
 }
-
-func (Page) Component() string { return "Welcome" }
