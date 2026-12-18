@@ -1,16 +1,20 @@
 package feature_test
 
 import (
+	"context"
 	"net/url"
 	"strings"
 	"testing"
 	"time"
 
+	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/laraveltest"
 	"go.laravel.com/mailtest"
+	"go.laravel.com/model"
 	"go.laravel.com/webtest"
 
+	"app/models"
 	"app/tests"
 )
 
@@ -223,6 +227,56 @@ func TestPasswordRecoveryAllowsOnlyOneConcurrentTokenConsumer(t *testing.T) {
 	guest := client.NewBrowser().From(loginPath)
 	guest.Post(loginPath, loginForm(authEmail, loser.password)).AssertInvalid("email")
 	guest.Post(loginPath, loginForm(authEmail, winner.password)).AssertRedirect("/dashboard").AssertAuthenticated()
+}
+
+func TestPasswordRecoveryCannotChangePasswordAfterProfileEmailChanges(t *testing.T) {
+	provider := &usersWithPasswordWriteHook{}
+	client := tests.New(t, laraveltest.OptionFunc(func(_ testing.TB, options *laravel.Options) {
+		options.Users = []laravel.UserProvider{laravel.Users[models.User](provider)}
+	}))
+	emails := mailtest.New(client)
+	createVerifiedAccount(t, client, authEmail)
+	user := verifiedAccountFromDB(t, client, authEmail)
+	client.Post(loginPath, loginForm(authEmail, authPassword)).AssertAuthenticated()
+	guest := client.NewBrowser()
+	guest.Post(forgotPasswordPath, url.Values{"email": {authEmail}}).AssertRedirect(forgotPasswordPath)
+	link := queuedResetLink(t, emails, authEmail)
+	token := strings.TrimPrefix(link.Path, resetPasswordPath+"/")
+
+	// Commit the profile edit after the reset broker has accepted the old email,
+	// but before the user provider writes the new password.
+	var profileResponse *webtest.Response
+	provider.beforeWrite = func() {
+		profileResponse = client.Patch(profilePath, profileForm(user.Name, updatedProfileEmail))
+	}
+	response := guest.From(link.RequestURI()).Post(resetPasswordPath, resetPasswordForm(token, newPassword))
+	if profileResponse == nil {
+		t.Fatal("reset did not reach the password write")
+	}
+	profileResponse.AssertRedirect(profilePath).AssertProp("email", updatedProfileEmail)
+	response.AssertRedirect(link.RequestURI()).
+		AssertInvalidMessage("email", "This password reset token is invalid.").
+		AssertProp("reset", nil).AssertFlashMissing("message")
+	saved, err := model.Find[models.User](client.Context(), user.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if saved.Email != updatedProfileEmail || saved.Password != user.Password {
+		t.Fatal("the profile email change did not persist or the stale reset changed the password")
+	}
+	client.Get(profilePath).AssertOK().AssertAuthenticated()
+}
+
+type usersWithPasswordWriteHook struct {
+	models.Users
+	beforeWrite func()
+}
+
+func (users *usersWithPasswordWriteHook) UpdatePassword(ctx context.Context, user *models.User, hash string) error {
+	if users.beforeWrite != nil {
+		users.beforeWrite()
+	}
+	return users.Users.UpdatePassword(ctx, user, hash)
 }
 
 func queuedResetLink(t *testing.T, emails *mailtest.Fake, recipient string) *url.URL {

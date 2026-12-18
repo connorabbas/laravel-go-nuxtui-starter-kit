@@ -46,7 +46,7 @@ func TestUnverifiedDashboardAccessAndVerificationResend(t *testing.T) {
 	}
 	response.AssertRedirect(verificationNoticePath)
 	client.GetJSON("/dashboard").AssertForbidden()
-	client.Get("/settings").AssertRedirect("/settings/appearance").AssertAuthenticated()
+	client.Get("/settings").AssertRedirect(profilePath).AssertAuthenticated()
 	client.Get("/settings/password").AssertOK().AssertAuthenticated()
 
 	client.From("https://elsewhere.example/settings").
@@ -59,7 +59,7 @@ func TestUnverifiedDashboardAccessAndVerificationResend(t *testing.T) {
 	link := queuedVerificationLink(t, emails, authEmail)
 
 	client.Get(link.RequestURI()).AssertRedirect("/dashboard?tab=intended").AssertInertia("Dashboard").
-		AssertFlash("message.presentation", "toast").AssertFlash("message.tone", "success")
+		AssertFlash("message.presentation", "alert").AssertFlash("message.tone", "success")
 	user := verifiedAccountFromDB(t, client, authEmail)
 	client.Travel(time.Minute)
 	client.Get(link.RequestURI()).AssertRedirect("/dashboard").AssertFlashMissing("message")
