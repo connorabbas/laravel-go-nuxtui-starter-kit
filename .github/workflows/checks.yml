@@ -1,6 +1,10 @@
 name: Checks
 
-on: [push, pull_request]
+on:
+  pull_request:
+    branches:
+      - main
+      - master
 
 permissions:
   contents: read
@@ -32,6 +36,8 @@ jobs:
         run: npm run types:check
 
       - name: Run frontend tests
+        env:
+          LARAVEL_BYPASS_ENV_CHECK: "1"
         run: npx --no-install vp test run
 
   go:
