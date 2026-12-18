@@ -30,6 +30,13 @@ export interface PageError {
     message: string;
 }
 
+// From presenters/profile.go
+export interface ProfilePage {
+    name: string;
+    email: string;
+    emailVerified: boolean;
+}
+
 // From presenters/password_reset.go
 export interface ResetCredentials {
     token: string;

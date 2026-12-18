@@ -19,6 +19,7 @@ import (
 	"app/handlers/auth/verificationlinks"
 	"app/handlers/auth/verifications"
 	"app/handlers/dashboard"
+	"app/handlers/profile"
 	"app/handlers/settings"
 	"app/handlers/welcome"
 )
@@ -58,6 +59,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/email/verify", verifications.Show).Name("verification.notice")
 		route.Post("/email/verification-notification", verificationlinks.Store).Name("verification.send")
 		route.Get("/settings", settings.Show).Name("settings")
+		route.Get("/settings/profile", profile.Edit).Name("profile.edit")
+		route.Patch("/settings/profile", profile.Update).Name("profile.update")
 		route.Get("/settings/appearance", appearance.Edit).Name("appearance.edit")
 		route.Get("/settings/password", accountpassword.Edit).Name("settings.password.edit")
 		route.Put("/settings/password", accountpassword.Update).Name("settings.password.update")

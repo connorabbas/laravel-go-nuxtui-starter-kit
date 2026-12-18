@@ -48,7 +48,7 @@ func Update(r *web.Request) *web.Response {
 			Message:      "That verification link has expired or is invalid. Please request a new one.",
 		})
 		if user.HasVerifiedEmail() {
-			return web.RedirectRoute("dashboard")
+			return web.RedirectRoute("profile.edit")
 		}
 		return web.RedirectRoute("verification.notice")
 	case err != nil:
@@ -58,7 +58,7 @@ func Update(r *web.Request) *web.Response {
 	if written() && verified.HasVerifiedEmail() && verified.Email == user.Email {
 		inertia.Flash(r, "message", presenters.Flash{
 			ID:           str.UUID(),
-			Presentation: presenters.FlashToast,
+			Presentation: presenters.FlashAlert,
 			Tone:         presenters.ToneSuccess,
 			Message:      "Your email address has been verified.",
 		})

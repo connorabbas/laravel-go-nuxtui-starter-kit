@@ -14,12 +14,24 @@ import (
 	"app/presenters"
 )
 
+type resendSource struct {
+	Source string `json:"source"`
+}
+
 func Store(r *web.Request) *web.Response {
 	user := models.CurrentUser(r)
 	destination := web.RedirectRoute("verification.notice")
+	source, _ := r.Query[resendSource]()
+	fromProfile := source.Source == "profile"
+	if fromProfile {
+		destination = web.RedirectRoute("profile.edit")
+	}
 	if user.HasVerifiedEmail() {
 		if r.ExpectsJSON() {
 			return web.NoContent()
+		}
+		if fromProfile {
+			return destination
 		}
 		return web.RedirectRoute("dashboard")
 	}

@@ -11,11 +11,17 @@ withDefaults(
         title: string
         description?: string
     }>(),
-    { description: 'Manage your account settings' },
+    { description: 'Manage your profile and account settings' },
 )
 
 const { currentRoute } = useAppLayout()
 const items = computed<NavigationMenuItem[]>(() => [
+    {
+        label: 'Profile',
+        icon: 'i-lucide-user-round',
+        to: route('profile.edit'),
+        active: currentRoute.value === 'profile.edit',
+    },
     {
         label: 'Password',
         icon: 'i-lucide-key-round',
