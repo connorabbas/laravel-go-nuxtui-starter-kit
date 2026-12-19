@@ -11,6 +11,8 @@
 
 A [Laravel for Go](https://laravel.com/go/docs) app with Inertia, Vue, and standalone Nuxt UI. It includes session authentication, a verified-email dashboard, account recovery, and Profile, Password, and Appearance settings.
 
+> **v0.1 beta preview:** This starter kit is for local development with Laravel for Go v0.4, which is still in beta. Framework APIs and starter conventions may change before 1.0.
+
 ## Run locally
 
 You need Go 1.27, Node.js 24.11 or newer in the 24.x line (recommended; `package.json` lists all supported versions), npm, and a reachable PostgreSQL server. Create an empty database that your application role owns. From the checkout:

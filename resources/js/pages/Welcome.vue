@@ -19,7 +19,7 @@ import DefaultLayout from '@/layouts/Default.vue'
                     },
                     {
                         label: 'Use this template',
-                        to: 'https://github.com/connorabbas/laravel-go-vue',
+                        to: 'https://github.com/connorabbas/laravel-go-nuxtui-starter-kit',
                         target: '_blank',
                         external: true,
                         icon: 'i-simple-icons-github',
@@ -66,9 +66,8 @@ import DefaultLayout from '@/layouts/Default.vue'
                     },
                     {
                         icon: 'i-lucide-shield-check',
-                        title: 'Built for scale',
-                        description:
-                            'Build with the Vue Composition API and Laravel for Go’s built-in session authentication and error handling.',
+                        title: 'Built-in authentication',
+                        description: 'Start with session authentication, email verification, and password recovery.',
                     },
                 ]"
             />
@@ -90,7 +89,7 @@ import DefaultLayout from '@/layouts/Default.vue'
                         },
                         {
                             label: 'View on GitHub',
-                            to: 'https://github.com/connorabbas/laravel-go-vue',
+                            to: 'https://github.com/connorabbas/laravel-go-nuxtui-starter-kit',
                             target: '_blank',
                             external: true,
                             icon: 'i-simple-icons-github',

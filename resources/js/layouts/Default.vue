@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3'
 import type { NavigationMenuItem } from '@nuxt/ui'
+import { computed } from 'vue'
 
 import AppLogo from '@/components/AppLogo.vue'
 import FlashAlerts from '@/components/FlashAlerts.vue'
 import { route } from '@/utils/route'
 
 const page = usePage()
+const signedIn = computed(() => page.props.auth.user !== null)
 const navMenuItems: NavigationMenuItem[] = [
     {
         label: 'Laravel for Go Docs',
@@ -45,7 +47,7 @@ const navMenuItems: NavigationMenuItem[] = [
 
             <template #right>
                 <UButton
-                    v-if="page.props.auth.user"
+                    v-if="signedIn"
                     :to="route('dashboard')"
                     color="neutral"
                     variant="outline"
@@ -83,7 +85,7 @@ const navMenuItems: NavigationMenuItem[] = [
                 <UColorModeButton />
 
                 <UButton
-                    to="https://github.com/connorabbas/laravel-go-vue"
+                    to="https://github.com/connorabbas/laravel-go-nuxtui-starter-kit"
                     target="_blank"
                     external
                     icon="i-simple-icons-github"
@@ -120,7 +122,7 @@ const navMenuItems: NavigationMenuItem[] = [
 
             <template #right>
                 <UButton
-                    to="https://github.com/connorabbas/laravel-go-vue"
+                    to="https://github.com/connorabbas/laravel-go-nuxtui-starter-kit"
                     target="_blank"
                     external
                     icon="i-simple-icons-github"
