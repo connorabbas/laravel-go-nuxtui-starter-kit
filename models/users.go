@@ -15,29 +15,44 @@ type Users struct {
 	auth.ModelUsers[User]
 }
 
-var ErrPasswordResetEmailChanged = errors.New("the password reset email is no longer current")
+var (
+	ErrPasswordResetEmailChanged = errors.New("the password reset email is no longer current")
+	ErrCurrentPasswordChanged    = errors.New("the current password has changed")
+)
 
 type passwordResetEmailCheckKey struct{}
+type currentPasswordCheckKey struct{}
 
 // WithPasswordResetEmailCheck restricts the password write to the email the reset broker validated.
 func WithPasswordResetEmailCheck(ctx context.Context) context.Context {
 	return context.WithValue(ctx, passwordResetEmailCheckKey{}, true)
 }
 
+// WithCurrentPasswordCheck ties the write to the hash validated by password settings.
+func WithCurrentPasswordCheck(ctx context.Context) context.Context {
+	return context.WithValue(ctx, currentPasswordCheckKey{}, true)
+}
+
 func (provider Users) UpdatePassword(ctx context.Context, user *User, hash string) error {
-	if ctx.Value(passwordResetEmailCheckKey{}) == nil {
+	query := model.Query[User]().WhereEq("id", user.ID)
+	var stale error
+	switch {
+	case ctx.Value(passwordResetEmailCheckKey{}) != nil:
+		query = query.WhereEq("email", user.Email)
+		stale = ErrPasswordResetEmailChanged
+	case ctx.Value(currentPasswordCheckKey{}) != nil:
+		query = query.WhereEq("password", user.AuthPassword())
+		stale = ErrCurrentPasswordChanged
+	default:
 		return provider.ModelUsers.UpdatePassword(ctx, user, hash)
 	}
 
-	updated, err := model.Query[User]().
-		WhereEq("id", user.ID).
-		WhereEq("email", user.Email).
-		Update(ctx, db.Values{"password": hash})
+	updated, err := query.Update(ctx, db.Values{"password": hash})
 	if err != nil {
-		return fmt.Errorf("update password for reset: %w", err)
+		return fmt.Errorf("update password: %w", err)
 	}
 	if updated == 0 {
-		return ErrPasswordResetEmailChanged
+		return stale
 	}
 	user.Password = hash
 	return nil

@@ -1,6 +1,8 @@
 package accountpassword
 
 import (
+	"errors"
+
 	"go.laravel.com/auth"
 	"go.laravel.com/hash"
 	"go.laravel.com/head"
@@ -10,6 +12,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/models"
 	"app/presenters"
 )
 
@@ -37,7 +40,10 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if err := auth.UpdatePassword(r, form.Password); err != nil {
+	if err := auth.UpdatePassword(r.WithContext(models.WithCurrentPasswordCheck(r.Context())), form.Password); err != nil {
+		if errors.Is(err, models.ErrCurrentPasswordChanged) {
+			return web.Invalid("current_password", "Your current password has changed. Please sign in again.")
+		}
 		return web.Fail(err)
 	}
 
