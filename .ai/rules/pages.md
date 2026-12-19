@@ -6,7 +6,7 @@ paths:
 # Pages
 
 ## The file path is the component name
-A page's path under `resources/js/pages/` is its Inertia component name, with exact casing. Handlers name the page directly in `inertia.Render`: `"Dashboard"` resolves `pages/Dashboard.vue`, `"auth/Login"` resolves `pages/auth/Login.vue`, and `"settings/appearance/Edit"` resolves `pages/settings/appearance/Edit.vue`.
+A page's path under `resources/js/pages/` is its Inertia component name, with exact casing. Use that name in the typed presenter's `Component` method or the handler's `inertia.Render` call.
 
 Use resource/action names (`Index`, `Show`, `Edit`) for resource screens and conventional standalone names for the fixed starter pages: `Welcome`, `Dashboard`, `Error`, `auth/Login`, `auth/Register`, `auth/ForgotPassword`, and `auth/ResetPassword`. Do not add casing variants or duplicate pages for a single component name.
 

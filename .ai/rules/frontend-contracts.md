@@ -12,7 +12,7 @@ paths:
 ## Presenters define the frontend contract
 Keep frontend-facing Go structs in `presenters/`. They are the source of truth for page props and the generated TypeScript types.
 
-- Keep Vue component names in the handler's `inertia.Render` call. When mapping presenter fields to `inertia.Props`, match the JSON names and preserve the contract's distinction between omitted and `null` values.
+- Use `inertia.RenderPage` for typed local props so the JSON tags define both the runtime payload and TypeScript declarations. Keep component names in the presenter's `Component` method, or in the handler's `inertia.Render` call for pages with only shared props.
 - Use camelCase JSON names and encode only the fields the page needs.
 - Always-present nullable values use a pointer without `omitempty` so the page receives `null`. Use `omitempty` only when omission is intentional, and remember it also drops `false` and `0`.
 - Send IDs that may exceed JavaScript's safe integer range as decimal strings. Keep timestamps as RFC 3339 strings when a page needs them.

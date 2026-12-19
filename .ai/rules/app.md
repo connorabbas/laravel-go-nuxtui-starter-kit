@@ -9,7 +9,7 @@ paths:
 # Application
 
 ## Keep typed boundaries between layers
-Handlers read request input into structs with `r.Validate[...]` or `r.Query[...]`, and actions and services take explicit typed arguments. Handlers map typed presenters to `inertia.Props` at the response boundary. Do not hand loosely shaped maps, `*web.Request`, or decoded JSON below the handler. `inertia.Props`, validation rule maps, and configuration maps are framework boundaries and may stay as maps.
+Handlers read request input into structs with `r.Validate[...]` or `r.Query[...]`, and actions and services take explicit typed arguments. Handlers render typed page presenters with `inertia.RenderPage`. Do not hand loosely shaped maps, `*web.Request`, or decoded JSON below the handler. `inertia.Props`, validation rule maps, and configuration maps are framework boundaries and may stay as maps.
 
 ## Let handlers read and write models directly
 Resource handlers may query and persist models directly when the operation is a single read or write: `model.FromRoute`, `model.Query`, `model.Create`, `model.Save`, `model.Delete`. Extract a plain function in `actions/` when a multi-step domain operation is reused or makes the handler hard to read, and put shared collaborators in `services/`.

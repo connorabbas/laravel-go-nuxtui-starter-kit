@@ -22,14 +22,14 @@ When an operation does not fit those verbs, add a focused sub-resource package (
 Apply route-wide guards with middleware: `auth.Authenticate{}` for signed-in routes and `auth.RedirectIfAuthenticated{}` for guest-only routes. Check record-level policies with `auth.Authorize(r, policies.UpdatePost(&post))`, or give the request struct an `Authorize` method when every action that validates it shares the ability. Never rely on a hidden button or a client-side check as authorization.
 
 ## Return framework responses
-- Render with `inertia.Render("path/to/Page", ...)`, naming the Vue page directly in the handler. Map local presenter fields to `inertia.Props`; omit the map for pages that only use shared props. See `.ai/rules/inertia.md`.
+- Render typed local props with `inertia.RenderPage`. For pages that only use shared props, call `inertia.Render("path/to/Page")`. See `.ai/rules/inertia.md`.
 - Return `web.JSON` for API routes and `web.Redirect`, `web.RedirectRoute`, or `web.Back` after mutations.
 - Return `web.Fail(err)` for errors, `web.Invalid(field, message)` for a problem found after validation, and `web.Abort(status)` when only a status is needed.
 - Always redirect after a successful `POST`, `PUT`, `PATCH`, or `DELETE`; never render a page directly after mutating state.
 - Flash user feedback through the typed envelope described in `.ai/rules/inertia.md`; do not invent page props for one-time messages.
 
 ## Keep the route contract named
-Register routes in `routes/web.go` and name every frontend route. Apply the guest or authenticated middleware as appropriate. The auth routes use the `auth.` name prefix and root-level URLs. Guests redirect to `auth.login.create` (`GET /login`) through the application error renderer. The other prefixed routes are `auth.login.store`, `auth.logout`, `auth.register.create`, `auth.register.store`, `auth.password.request`, `auth.password.email`, and `auth.password.update`. Other starter route names are `home`, `dashboard`, `settings`, `appearance.edit`, `settings.password.edit`, and `settings.password.update`.
+Register routes in `routes/web.go` and name every frontend route. Apply the guest or authenticated middleware as appropriate. Name `GET /login` `login` so Laravel redirects guests there and remembers their intended destination. The other auth routes use `login.store`, `logout`, `registered-user.create`, `registered-user.store`, `password.request`, `password.email`, and `password.update`. Other starter route names are `home`, `dashboard`, `settings`, `appearance.edit`, `settings.password.edit`, and `settings.password.update`.
 
 The emailed reset link uses Laravel's required route name `password.reset` and must keep its `{token}` parameter. Keep the Inertia fallback and the separate `/up`, `/api/version`, broadcasting, and filesystem routes intact. After adding or renaming a route or changing its parameters, run `go run . frontend:generate` and commit both generated frontend files (see `.ai/rules/frontend-contracts.md`).
 
