@@ -1,19 +1,27 @@
 <script setup lang="ts">
-defineProps<{
-    error: {
-        status: number
-        message: string
-    }
-}>()
+import { usePage } from '@inertiajs/vue3'
+
+import type { ErrorPage } from '@/types/generated'
+import { route } from '@/utils/route'
+
+defineProps<ErrorPage>()
+
+const page = usePage()
 </script>
 
 <template>
-    <div class="flex min-h-screen items-center justify-center bg-white px-6 text-[#1b1b18]">
-        <main class="flex items-center gap-4 text-[#706f6c]">
-            <span class="border-r border-[#1b1b18]/10 pr-4 text-lg font-medium text-[#1b1b18]">
-                {{ error.status }}
-            </span>
-            <p class="text-sm">{{ error.message }}</p>
-        </main>
-    </div>
+    <UError
+        class="[--ui-header-height:0px]"
+        :error="{ statusCode: error.status, statusMessage: error.message }"
+        :clear="false"
+    >
+        <template #links>
+            <UButton
+                :to="route(page.props.auth.user ? 'dashboard' : 'home')"
+                size="lg"
+                variant="solid"
+                :label="page.props.auth.user ? 'Back to dashboard' : 'Back to home'"
+            />
+        </template>
+    </UError>
 </template>

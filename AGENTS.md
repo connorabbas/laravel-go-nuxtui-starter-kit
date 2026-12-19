@@ -2,6 +2,10 @@
 
 This is a full-stack Laravel for Go application with an Inertia + Vue + TypeScript + Tailwind frontend.
 
+## Project Rules
+
+- This project contains committed, area-grouped rules in `.ai/rules` when that directory exists. Before you enter plan mode or create/edit any file, you MUST first: open @.ai/rules/index.md (it maps file globs to rule files), read every rule file whose globs cover the path(s) in scope, and run `grep -rin 'keyword' .ai/rules` to catch what a path match alone misses. Do not write code until you have read and are following every matching rule. Repeat these checks before editing any files in a newly scoped area. If `.ai/rules` does not exist, continue without it.
+
 ## Project Layout
 
 - `bootstrap/app.go` — Application options (`bootstrap.Options()`), routes, middleware, database drivers, migrations, seeders, commands, schedule, listeners, jobs, and services.
@@ -14,7 +18,7 @@ This is a full-stack Laravel for Go application with an Inertia + Vue + TypeScri
 - `events/` & `listeners/` — Application events and listeners.
 - `database/` — Migrations, seeders, and factories.
 - `resources/js/pages/` — Inertia Vue page components (`.vue`).
-- `tests/feature/` — Feature and direct component tests using `tests.New(t)`.
+- `tests/` — All application tests and test fixtures. Keep Go feature tests in `tests/feature/`, focused Go unit tests in `tests/unit/`, and TypeScript tests in `tests/frontend/`.
 
 ## Commands
 

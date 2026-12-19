@@ -1,8 +1,16 @@
 import inertia from '@inertiajs/vite'
-import tailwindcss from '@tailwindcss/vite'
+import ui from '@nuxt/ui/vite'
 import vue from '@vitejs/plugin-vue'
 import laravel from 'laravel-vite-plugin'
 import { defineConfig, lazyPlugins, loadEnv } from 'vite-plus'
+
+const generatedTypes = [
+    'auto-imports.d.ts',
+    'components.d.ts',
+    'resources/js/types/nuxt-ui.d.ts',
+    'resources/js/types/generated.d.ts',
+    'resources/js/utils/route.ts',
+]
 
 export default defineConfig(({ mode, isSsrBuild }) => {
     // https://vite.dev/config/#using-environment-variables-in-config
@@ -12,7 +20,7 @@ export default defineConfig(({ mode, isSsrBuild }) => {
 
     return {
         lint: {
-            ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**'],
+            ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**', ...generatedTypes],
             options: { denyWarnings: true, typeAware: true, typeCheck: true },
         },
         fmt: {
@@ -22,12 +30,13 @@ export default defineConfig(({ mode, isSsrBuild }) => {
             semi: false,
             singleAttributePerLine: true,
             htmlWhitespaceSensitivity: 'ignore',
-            ignorePatterns: ['**/*.md', 'resources/views/**', 'docker-compose*.yml', '.devcontainer/**'],
+            overrides: [{ files: ['**/*.yml', '**/*.yaml'], options: { tabWidth: 2, singleQuote: false } }],
+            ignorePatterns: ['**/*.md', 'resources/views/**', '.devcontainer/**', ...generatedTypes],
         },
         plugins: lazyPlugins(() => [
             laravel({
                 input: ['resources/css/app.css', 'resources/js/app.ts'],
-                ssr: 'resources/js/app.ts',
+                ssr: 'resources/js/ssr.ts',
                 refresh: false,
                 detectTls: false,
             }),
@@ -40,9 +49,30 @@ export default defineConfig(({ mode, isSsrBuild }) => {
                     },
                 },
             }),
-            tailwindcss(),
+            ui({
+                router: 'inertia',
+                autoImport: false,
+                icon: {
+                    clientBundle: {
+                        icons: ['simple-icons:github', 'simple-icons:laravel'],
+                        scan: {
+                            globInclude: ['resources/js/**/*.{vue,ts,js}'],
+                        },
+                    },
+                },
+                components: {
+                    dts: 'resources/js/types/nuxt-ui.d.ts',
+                },
+                ui: {
+                    colors: {
+                        primary: 'olive',
+                        neutral: 'olive',
+                    },
+                },
+            }),
         ]),
-        ssr: isSsrBuild ? { noExternal: true } : undefined,
+        // Nuxt UI's standalone aliases must resolve through Vite in dev SSR too.
+        ssr: { noExternal: isSsrBuild ? true : ['@nuxt/ui'] },
         server: {
             port: devPort,
             strictPort: true,

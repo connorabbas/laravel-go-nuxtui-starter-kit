@@ -1,34 +1,104 @@
 <script setup lang="ts">
-import laravel from '../../images/laravel.svg'
-
-const props = defineProps<{
-    test: number
-}>()
-
-const docs = 'https://laravel.com/go/docs'
+import DefaultLayout from '@/layouts/Default.vue'
 </script>
 
 <template>
-    <div class="flex min-h-screen flex-col items-center justify-center bg-[#FDFDFC] p-6 text-[#1b1b18]">
-        <main class="flex w-full max-w-md flex-col items-center gap-6 text-center">
-            <img
-                :src="laravel"
-                alt="Laravel"
-                class="h-12 w-auto"
+    <DefaultLayout>
+        <div>
+            <UPageHero
+                title="Laravel for Go Nuxt UI Starter Kit"
+                description="A Laravel for Go starter kit with Inertia, Vue, TypeScript, and Nuxt UI."
+                :links="[
+                    {
+                        label: 'Get started',
+                        to: 'https://ui.nuxt.com/docs/components',
+                        target: '_blank',
+                        external: true,
+                        trailingIcon: 'i-lucide-arrow-right',
+                        size: 'xl',
+                    },
+                    {
+                        label: 'Use this template',
+                        to: 'https://github.com/connorabbas/laravel-go-nuxtui-starter-kit',
+                        target: '_blank',
+                        external: true,
+                        icon: 'i-simple-icons-github',
+                        size: 'xl',
+                        color: 'neutral',
+                        variant: 'subtle',
+                    },
+                ]"
             />
-            <div class="flex flex-col gap-2">
-                <h1 class="text-xl font-medium">Laravel for Go</h1>
-                <p class="text-sm text-[#706f6c]">Inertia + Vue</p>
-            </div>
 
-            {{ props.test }}
-            <a
-                :href="docs"
-                target="_blank"
-                class="inline-block rounded-sm border border-[#19140035] px-5 py-1.5 text-sm leading-normal hover:border-[#1915014a]"
-            >
-                Documentation
-            </a>
-        </main>
-    </div>
+            <UPageSection
+                id="features"
+                title="Everything you need to build modern Vue apps"
+                description="Start with a solid foundation. This template includes all the essentials for building production-ready applications with Nuxt UI's powerful component system."
+                :features="[
+                    {
+                        icon: 'i-lucide-rocket',
+                        title: 'Pre-configured development tooling',
+                        description:
+                            'Pre-configured with TypeScript, Tailwind CSS, and Vite+. Focus on building features, not setting up tooling.',
+                    },
+                    {
+                        icon: 'i-lucide-palette',
+                        title: 'Beautiful by default',
+                        description:
+                            'Powered by Nuxt UI’s design system with automatic dark mode, consistent spacing, and polished components that look great out of the box.',
+                    },
+                    {
+                        icon: 'i-lucide-zap',
+                        title: 'Lightning fast',
+                        description: 'Optimized with Vite’s fast HMR, automatic code splitting, and tree-shaking.',
+                    },
+                    {
+                        icon: 'i-lucide-blocks',
+                        title: '100+ components included',
+                        description:
+                            'Access Nuxt UI’s comprehensive component library. From forms to navigation, everything is accessible, responsive, and customizable.',
+                    },
+                    {
+                        icon: 'i-lucide-code-2',
+                        title: 'Developer experience first',
+                        description:
+                            'Use generated TypeScript contracts, typed routes, and hot module replacement to build and iterate quickly.',
+                    },
+                    {
+                        icon: 'i-lucide-shield-check',
+                        title: 'Built-in authentication',
+                        description: 'Start with session authentication, email verification, and password recovery.',
+                    },
+                ]"
+            />
+
+            <UPageSection>
+                <UPageCTA
+                    title="Ready to build your next Laravel app?"
+                    description="Get this template and start building with Laravel for Go and Nuxt UI."
+                    variant="subtle"
+                    :links="[
+                        {
+                            label: 'Start building',
+                            to: 'https://ui.nuxt.com/docs/components',
+                            target: '_blank',
+                            external: true,
+                            trailingIcon: 'i-lucide-arrow-right',
+                            color: 'neutral',
+                            variant: 'solid',
+                        },
+                        {
+                            label: 'View on GitHub',
+                            to: 'https://github.com/connorabbas/laravel-go-nuxtui-starter-kit',
+                            target: '_blank',
+                            external: true,
+                            icon: 'i-simple-icons-github',
+                            color: 'neutral',
+                            variant: 'outline',
+                        },
+                    ]"
+                />
+            </UPageSection>
+        </div>
+    </DefaultLayout>
 </template>

@@ -1,6 +1,9 @@
 package bootstrap
 
 import (
+	"net/netip"
+	"strings"
+
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
@@ -16,6 +19,7 @@ import (
 	"app/jobs"
 	"app/listeners"
 	"app/models"
+	"app/presenters"
 	"app/resources"
 	"app/routes"
 	"app/services"
@@ -41,12 +45,20 @@ func Options() laravel.Options {
 
 			m.Web.Append(auth.Session[models.User]{})
 
+			m.Web.Append(web.MiddlewareFunc(verificationLinkHeaders))
 			m.Web.Append(inertia.Middleware{
 				Share:     share,
 				ErrorPage: "Error",
 			})
+			m.Web.Append(web.MiddlewareFunc(encryptSignedInHistory))
+		},
+		Errors: web.Errors{
+			Render:    renderError,
+			Respond:   respondToError,
+			DontFlash: []string{"token"},
 		},
 		Views: resources.Views,
+		Users: []laravel.UserProvider{laravel.Users[models.User](models.Users{})},
 
 		Drivers:    []db.Driver{postgres.Driver},
 		Migrations: migrations.All,
@@ -62,9 +74,32 @@ func Options() laravel.Options {
 	}
 }
 
+func encryptSignedInHistory(r *web.Request, next web.Next) *web.Response {
+	if auth.Check(r) {
+		host := strings.ToLower(strings.TrimSuffix(r.Hostname(), "."))
+		ip, _ := netip.ParseAddr(host)
+		if r.IsSecure() || host == "localhost" || strings.HasSuffix(host, ".localhost") || ip.IsLoopback() {
+			inertia.EncryptHistory(r)
+		}
+	}
+
+	return next(r)
+}
+
 func share(r *web.Request) (inertia.Props, error) {
+	var authProps presenters.AuthProps
+	if user := models.CurrentUser(r); user != nil {
+		authProps.User = &presenters.UserSummary{ID: user.AuthIdentifier(), Name: user.Name}
+	}
+
+	var currentRouteName *string
+	if name := r.Route().Name; name != "" {
+		currentRouteName = &name
+	}
+
 	return inertia.Props{
-		"name":   config.From(r).App.Name,
-		"status": r.Session().Get("status"),
+		"name":             config.From(r).App.Name,
+		"auth":             authProps,
+		"currentRouteName": currentRouteName,
 	}, nil
 }
