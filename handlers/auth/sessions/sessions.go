@@ -10,8 +10,6 @@ import (
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
-
-	appauth "app/handlers/auth"
 )
 
 type StoreSession struct {
@@ -58,7 +56,7 @@ func Store(r *web.Request) *web.Response {
 		r.Report(err)
 	}
 
-	return appauth.RedirectIntended(r)
+	return auth.RedirectIntendedRoute("dashboard")
 }
 
 func Destroy(r *web.Request) *web.Response {

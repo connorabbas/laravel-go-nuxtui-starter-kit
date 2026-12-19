@@ -89,7 +89,7 @@ func Store(r *web.Request) *web.Response {
 			Message:      "We couldn't complete your password reset. Please request a new link.",
 		})
 
-		return web.RedirectRoute("auth.password.request")
+		return web.RedirectRoute("password.request")
 	}
 
 	inertia.Flash(r, "message", presenters.Flash{
@@ -99,5 +99,5 @@ func Store(r *web.Request) *web.Response {
 		Message:      "Your password has been reset.",
 	})
 
-	return web.RedirectRoute("auth.login.create")
+	return web.RedirectRoute("login")
 }

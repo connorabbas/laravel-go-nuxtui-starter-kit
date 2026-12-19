@@ -12,7 +12,6 @@ import (
 	"go.laravel.com/str"
 	"go.laravel.com/web"
 
-	appauth "app/handlers/auth"
 	"app/presenters"
 )
 
@@ -38,7 +37,7 @@ func renderError(r *web.Request, err error) *web.Response {
 		return expiredFormRedirect(r).WithStatus(http.StatusSeeOther)
 	}
 
-	return appauth.RenderGuestRedirect(r, err)
+	return nil
 }
 
 func respondToError(r *web.Request, response *web.Response, _ error) *web.Response {
@@ -65,5 +64,5 @@ func expiredFormRedirect(r *web.Request) *web.Response {
 		}
 	}
 
-	return web.RedirectRoute("auth.login.create")
+	return web.RedirectRoute("login")
 }

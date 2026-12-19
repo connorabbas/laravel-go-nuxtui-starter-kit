@@ -25,5 +25,5 @@ func ResetLinkResponse(r *web.Request, err error) *web.Response {
 		Message:      "If that email has an account, we've sent it a reset link.",
 	})
 
-	return web.RedirectRoute("auth.password.request")
+	return web.RedirectRoute("password.request")
 }

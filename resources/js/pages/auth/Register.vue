@@ -25,7 +25,7 @@ function clearPasswords() {
 
             <Form
                 v-slot="{ errors, processing }"
-                :action="route('auth.register.store')"
+                :action="route('registered-user.store')"
                 method="post"
                 disable-while-processing
                 novalidate
@@ -102,7 +102,7 @@ function clearPasswords() {
             <p class="text-center text-sm text-toned">
                 Already registered?
                 <Link
-                    :href="route('auth.login.create')"
+                    :href="route('login')"
                     class="font-medium text-primary hover:underline"
                 >
                     Log in

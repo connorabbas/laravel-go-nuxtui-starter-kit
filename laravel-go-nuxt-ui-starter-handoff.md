@@ -48,15 +48,15 @@ All listed routes use the existing `web` stack: cookie/session, CSRF, session au
 |---|---|---|---|
 | GET `/` | `home` | Public | `welcome.Show` → `Welcome.vue` |
 | GET `/dashboard` | `dashboard` | Verified | `dashboard.Show` → `Dashboard.vue`; unverified browser → verification notice |
-| GET `/login` | `auth.login.create` | Guest | `sessions.Create` → `auth/Login.vue` |
-| POST `/login` | `auth.login.store` | Guest | `sessions.Store` → intended GET or dashboard (subject to its verification guard); invalid credentials/input → login |
-| POST `/logout` | `auth.logout` | Auth | `sessions.Destroy` → home |
-| GET `/register` | `auth.register.create` | Guest | `registrations.Create` → `auth/Register.vue` |
-| POST `/register` | `auth.register.store` | Guest | `registrations.Store` → auto-login, queue verification mail, redirect to verification notice; field errors → register |
-| GET `/forgot-password` | `auth.password.request` | Guest | `resetlinks.Create` → `auth/ForgotPassword.vue` |
-| POST `/forgot-password` | `auth.password.email` | Guest | `resetlinks.Store` → forgot form with generic alert; malformed input back with field errors |
+| GET `/login` | `login` | Guest | `sessions.Create` → `auth/Login.vue` |
+| POST `/login` | `login.store` | Guest | `sessions.Store` → intended GET or dashboard (subject to its verification guard); invalid credentials/input → login |
+| POST `/logout` | `logout` | Auth | `sessions.Destroy` → home |
+| GET `/register` | `registered-user.create` | Guest | `registrations.Create` → `auth/Register.vue` |
+| POST `/register` | `registered-user.store` | Guest | `registrations.Store` → auto-login, queue verification mail, redirect to verification notice; field errors → register |
+| GET `/forgot-password` | `password.request` | Guest | `resetlinks.Create` → `auth/ForgotPassword.vue` |
+| POST `/forgot-password` | `password.email` | Guest | `resetlinks.Store` → forgot form with generic alert; malformed input back with field errors |
 | GET `/reset-password/{token}` | `password.reset` | Guest | `passwordresets.Create` → `auth/ResetPassword.vue` with `reset: ResetCredentials \| null` |
-| POST `/reset-password` | `auth.password.update` | Guest | `passwordresets.Store` → login with success alert; invalid submission back to reset page |
+| POST `/reset-password` | `password.update` | Guest | `passwordresets.Store` → login with success alert; invalid submission back to reset page |
 | GET `/email/verify` | `verification.notice` | Auth | `verifications.Show` → `auth/VerifyEmail.vue`; verified users → intended dashboard |
 | POST `/email/verification-notification` | `verification.send` | Auth | `verificationlinks.Store` → originating notice or Profile with inline confirmation |
 | GET `/email/verify/{id}/{hash}` | `verification.verify` | Auth | `verifications.Update` → intended dashboard with success toast; unusable link → notice or Profile with inline warning |
@@ -69,7 +69,7 @@ All listed routes use the existing `web` stack: cookie/session, CSRF, session au
 | PUT `/settings/password` | `settings.password.update` | Auth | `accountpassword.Update` → password edit with toast; field errors back to edit |
 | Existing fallback | — | Public | Inertia `Error.vue` with `error: {status, message}` and original status |
 
-The app's guest redirect targets `auth.login.create`; the framework uses `dashboard` for signed-in redirects and `verification.notice` for unverified dashboard visits. `password.reset` must contain `{token}`, and `verification.verify` must contain `{id}` and `{hash}`. The reset email includes `email` in the query string. Preserve `/up`, `/api/version`, broadcasting authorization, filesystem routes, and the API fallback. The original demo prop and its assertion were intentionally replaced.
+The framework redirects guests to `login`, signed-in users to `dashboard`, and unverified dashboard visitors to `verification.notice`. `password.reset` must contain `{token}`, and `verification.verify` must contain `{id}` and `{hash}`. The reset email includes `email` in the query string. Preserve `/up`, `/api/version`, broadcasting authorization, filesystem routes, and the API fallback. The original demo prop and its assertion were intentionally replaced.
 
 ## Staged implementation
 

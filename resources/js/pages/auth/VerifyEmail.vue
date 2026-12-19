@@ -37,7 +37,7 @@ defineProps<VerifyEmailPage>()
 
                 <Form
                     v-slot="{ processing }"
-                    :action="route('auth.logout')"
+                    :action="route('logout')"
                     method="post"
                     disable-while-processing
                 >

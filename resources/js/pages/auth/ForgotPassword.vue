@@ -15,7 +15,7 @@ import { route } from '@/utils/route'
 
             <Form
                 v-slot="{ errors, processing }"
-                :action="route('auth.password.email')"
+                :action="route('password.email')"
                 method="post"
                 disable-while-processing
                 novalidate
@@ -49,7 +49,7 @@ import { route } from '@/utils/route'
             <p class="text-center text-sm text-toned">
                 Remembered your password?
                 <Link
-                    :href="route('auth.login.create')"
+                    :href="route('login')"
                     class="font-medium text-primary hover:underline"
                 >
                     Back to login

@@ -60,7 +60,7 @@ const navMenuItems: NavigationMenuItem[] = [
                         color="neutral"
                         variant="ghost"
                         class="lg:hidden"
-                        :to="route('auth.login.create')"
+                        :to="route('login')"
                         aria-label="Sign in"
                     />
                     <UButton
@@ -68,7 +68,7 @@ const navMenuItems: NavigationMenuItem[] = [
                         color="neutral"
                         variant="outline"
                         class="hidden lg:inline-flex"
-                        :to="route('auth.login.create')"
+                        :to="route('login')"
                     />
                     <UButton
                         label="Sign up"
@@ -76,7 +76,7 @@ const navMenuItems: NavigationMenuItem[] = [
                         variant="solid"
                         trailing-icon="i-lucide-arrow-right"
                         class="hidden lg:inline-flex"
-                        :to="route('auth.register.create')"
+                        :to="route('registered-user.create')"
                     />
                 </template>
 

@@ -19,7 +19,7 @@ const password = ref('')
 
             <Form
                 v-slot="{ errors, processing }"
-                :action="route('auth.login.store')"
+                :action="route('login.store')"
                 method="post"
                 disable-while-processing
                 novalidate
@@ -50,7 +50,7 @@ const password = ref('')
                 >
                     <template #hint>
                         <Link
-                            :href="route('auth.password.request')"
+                            :href="route('password.request')"
                             class="font-medium text-primary hover:underline"
                         >
                             Forgot password?
@@ -88,7 +88,7 @@ const password = ref('')
             <p class="text-center text-sm text-toned">
                 Don't have an account?
                 <Link
-                    :href="route('auth.register.create')"
+                    :href="route('registered-user.create')"
                     class="font-medium text-primary hover:underline"
                 >
                     Create one

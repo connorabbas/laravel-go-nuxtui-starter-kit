@@ -42,7 +42,7 @@ export function useAppLayout() {
             {
                 label: 'Log out',
                 icon: 'i-lucide-log-out',
-                onSelect: () => router.post(route('auth.logout')),
+                onSelect: () => router.post(route('logout')),
             },
         ],
     ]

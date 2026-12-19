@@ -31,7 +31,7 @@ function clearPasswords() {
 
             <Form
                 v-slot="{ errors, processing }"
-                :action="route('auth.password.update')"
+                :action="route('password.update')"
                 method="post"
                 replace
                 disable-while-processing
@@ -109,7 +109,7 @@ function clearPasswords() {
             </div>
 
             <Link
-                :href="route('auth.password.request')"
+                :href="route('password.request')"
                 replace
                 class="text-sm font-medium text-primary hover:underline"
             >
