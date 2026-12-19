@@ -50,7 +50,9 @@ With the default `MAIL_MAILER=log` and `LOG_LEVEL=info`, the queue worker prints
 
 ### Docker Compose with Traefik
 
-The optional `docker-compose.dev.yml` expects a running Traefik instance on the external `traefik_proxy` Docker network. Set `APP_URL` to the browser-facing Go origin (default `http://laravel-go.localhost`), `VITE_DEV_SERVER_URL` to the Vite origin (default `http://vite.laravel-go.localhost`), and `DATABASE_URL` to `postgres://laravel:laravel@postgres:5432/laravel?sslmode=disable` if you use the default Compose database credentials. Keep the URL hostnames aligned with `APP_DOMAIN` and `VITE_DOMAIN`. The browser must reach both origins, and Go must also reach the Vite origin for development SSR.
+The optional `docker-compose.dev.yml` approach expects a running Traefik instance on the external `traefik_proxy` Docker network. You can use this [example Traefik development setup](https://github.com/connorabbas/traefik-docker-compose/blob/master/docker-compose.dev.yml) to provide both.
+
+Set `APP_URL` to the browser-facing Go origin (default `http://laravel-go.localhost`), `VITE_DEV_SERVER_URL` to the Vite origin (default `http://vite.laravel-go.localhost`), and `DATABASE_URL` to `postgres://laravel:laravel@postgres:5432/laravel?sslmode=disable` if you use the default Compose database credentials. Keep the URL hostnames aligned with `APP_DOMAIN` and `VITE_DOMAIN`. The browser must reach both origins, and Go must also reach the Vite origin for development SSR.
 
 ```sh
 docker compose -f docker-compose.dev.yml up -d --build
@@ -106,14 +108,17 @@ The client build generates Nuxt UI component declarations needed by the type and
 
 Appearance settings store color mode in the browser. The authenticated layout uses a header by default. To use the included sidebar instead, change the layout import in `resources/js/layouts/app/Index.vue` from `Header.vue` to `Sidebar.vue`.
 
-## Production SSR and mail
+## Additional setup: SSR and email
 
-- Set `APP_ENV=production`, `APP_DEBUG=false`, a stable `APP_KEY`, and `APP_URL` to the public, browser-reachable HTTPS origin. Behind a reverse proxy, forward the original host and scheme and configure `TRUSTED_PROXIES` for the proxy's addresses so the application can validate signed URLs.
-- Share the key, `APP_URL`, database, cache, queue, and mail configuration between the Go server and worker. Run migrations before starting the release, and keep `go run . queue:work` (or the compiled application's `queue:work` command) running alongside the server.
-- Enable `INERTIA_SSR=true` to opt in. In development, Vite serves `/__inertia_ssr`. For production, run `npm run build:ssr`, deploy `public/build` and `bootstrap/ssr` with the application, and run `npm run ssr` beside Go and the worker. The renderer defaults to `http://127.0.0.1:13714`; set `INERTIA_SSR_URL` if it runs elsewhere. Exclude `public/hot` from production artifacts and restart Go after building new production assets. With SSR disabled or the renderer unavailable, the browser renders the page from the same Inertia payload.
-- For real delivery, set `MAIL_MAILER=resend` with `RESEND_API_KEY`, or use `MAIL_MAILER=ses` with AWS credentials and region. Set `MAIL_FROM_ADDRESS` to a verified sender, then send a verification and a password reset to a test inbox and follow both received links. Keep the log mailer local and redact verification URLs and password-reset paths or tokens from production request logs and traces.
+### Server-side rendering
 
-In a staging environment, check the document response with SSR enabled: the page's visible markup should be inside `#app[data-server-rendered]`, and the document should have one `<title>`. Check public pages, the verification notice, Profile, and the verified dashboard. Then stop the renderer and reload; the initial mount should be empty, and navigation and forms should work once the client bundle loads.
+Server-side rendering (SSR) is disabled by default. Set `INERTIA_SSR=true` to enable it during local development; Vite serves the renderer when you run `npm run dev`.
+
+For deployments with SSR enabled, use this starter's `npm run ssr` command to start the renderer. See the Laravel for Go [Inertia](https://laravel.com/go/docs/inertia#server-side-rendering) and [deployment](https://laravel.com/go/docs/deployment) guides for further details.
+
+### Mail
+
+Local development uses the log mailer as described in [Run locally](#run-locally). Verification and password reset emails are queued; `npm run dev` starts the queue worker for you. See the Laravel for Go [mail guide](https://laravel.com/go/docs/mail) for real email delivery.
 
 ## Code of Conduct
 
