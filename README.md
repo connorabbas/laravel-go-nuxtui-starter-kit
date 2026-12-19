@@ -11,7 +11,8 @@
 
 A [Laravel for Go](https://laravel.com/go/docs) app with Inertia, Vue, and standalone Nuxt UI. It includes session authentication, a verified-email dashboard, account recovery, and Profile, Password, and Appearance settings.
 
-> **v0.1 beta preview:** This starter kit is for local development with Laravel for Go v0.4, which is still in beta. Framework APIs and starter conventions may change before 1.0.
+> [!WARNING]
+> **Beta preview:** This starter kit is in development keeping up with Laravel for Go, which is still in beta. Framework APIs and starter conventions may change before 1.0.
 
 ## AI agent skills
 
