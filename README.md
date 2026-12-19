@@ -13,6 +13,14 @@ A [Laravel for Go](https://laravel.com/go/docs) app with Inertia, Vue, and stand
 
 > **v0.1 beta preview:** This starter kit is for local development with Laravel for Go v0.4, which is still in beta. Framework APIs and starter conventions may change before 1.0.
 
+## AI agent skills
+
+Agent skills are local to each developer and are not committed to this repository. Before starting development with an AI coding agent, ask it:
+
+> Install the official Laravel for Go skills from [laravel/go](https://github.com/laravel/go), using the release tag that matches the `go.laravel.com` version in `go.mod`. Copy the full `.agents/skills/` directories, including scripts and references, into this project's `.agents/skills/` without removing any existing skills. Then install the official [Nuxt UI skill](https://ui.nuxt.com/docs/getting-started/ai/skills) project-locally with `npx skills add nuxt/ui`. Use the relevant skills and the installed framework documentation before making changes.
+
+The Nuxt UI installer may prompt you to select an agent. You can install other skills separately to suit your workflow; your local skills and `skills-lock.json` remain ignored by Git.
+
 ## Run locally
 
 You need Go 1.27, Node.js 24.11 or newer in the 24.x line (recommended; `package.json` lists all supported versions), npm, and a reachable PostgreSQL server. Create an empty database that your application role owns. From the checkout:

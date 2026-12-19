@@ -3,6 +3,7 @@
 .env
 .env.backup
 .env.production
+/.agents/
 /.codex
 /.cursor/
 /.idea
@@ -16,6 +17,7 @@
 /node_modules
 /public/build
 /public/hot
+/skills-lock.json
 
 # Auto-generated type declarations
 /auto-imports.d.ts
