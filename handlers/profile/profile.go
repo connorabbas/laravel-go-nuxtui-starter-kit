@@ -50,11 +50,10 @@ func Edit(r *web.Request) *web.Response {
 	head.Merge(r, head.Head{Title: "Settings - Profile", Description: "Update your name and email address."})
 
 	user := models.CurrentUser(r)
-	page := presenters.ProfilePage{Name: user.Name, Email: user.Email, EmailVerified: user.HasVerifiedEmail()}
-	return inertia.Render("settings/profile/Edit", inertia.Props{
-		"name":          page.Name,
-		"email":         page.Email,
-		"emailVerified": page.EmailVerified,
+	return inertia.RenderPage(presenters.ProfilePage{
+		Name:          user.Name,
+		Email:         user.Email,
+		EmailVerified: user.HasVerifiedEmail(),
 	})
 }
 

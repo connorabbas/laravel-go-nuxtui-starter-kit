@@ -23,8 +23,7 @@ func Show(r *web.Request) *web.Response {
 
 	head.Merge(r, head.Head{Title: "Verify your email", Description: "Check your inbox for a verification link."})
 
-	page := presenters.VerifyEmailPage{Email: user.Email}
-	return inertia.Render("auth/VerifyEmail", inertia.Props{"email": page.Email})
+	return inertia.RenderPage(presenters.VerifyEmailPage{Email: user.Email})
 }
 
 func Update(r *web.Request) *web.Response {

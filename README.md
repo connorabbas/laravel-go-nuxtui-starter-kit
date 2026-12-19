@@ -52,7 +52,7 @@ Run the key generation, migration, npm install, and dev commands above inside th
 
 ### Typed Inertia props and routes
 
-`go run . frontend:generate` uses [Guts](https://github.com/coder/guts) to turn Go structs in [`presenters/`](presenters/) into [`generated.d.ts`](resources/js/types/generated.d.ts). The same command generates [`route.ts`](resources/js/utils/route.ts) from the registered named web routes. In the [Profile page](resources/js/pages/settings/profile/Edit.vue), `defineProps<ProfilePage>()` types the props, and `<Form :action="route('profile.update')" method="patch">` uses a typed URL with an explicit HTTP method.
+`go run . frontend:generate` uses [Guts](https://github.com/coder/guts) to turn Go structs in [`presenters/`](presenters/) into [`generated.d.ts`](resources/js/types/generated.d.ts). Handlers use `inertia.RenderPage` so the same JSON tags also define the runtime page props. The command generates [`route.ts`](resources/js/utils/route.ts) from the registered named web routes. In the [Profile page](resources/js/pages/settings/profile/Edit.vue), `defineProps<ProfilePage>()` types the props, and `<Form :action="route('profile.update')" method="patch">` uses a typed URL with an explicit HTTP method.
 
 Regenerate and commit both outputs after changing a presenter or a named web route. Use `frontend:generate --check` to detect stale outputs without writing them.
 

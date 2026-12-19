@@ -40,13 +40,12 @@ func (f *StorePasswordReset) Rules() validation.Rules {
 }
 
 func Create(r *web.Request) *web.Response {
-	const pageComponent = "auth/ResetPassword"
 	head.Merge(r, head.Head{Title: "Reset password", Description: "Choose a secure password for your account."})
 
 	query, err := r.Query[CreatePasswordReset]()
 	if err != nil {
 		if web.StatusOf(err) == http.StatusBadRequest {
-			return inertia.Render(pageComponent, inertia.Props{"reset": nil})
+			return inertia.RenderPage(presenters.ResetPasswordPage{})
 		}
 		return web.Fail(err)
 	}
@@ -63,7 +62,7 @@ func Create(r *web.Request) *web.Response {
 		}
 	}
 
-	return inertia.Render(pageComponent, inertia.Props{"reset": page.Reset})
+	return inertia.RenderPage(page)
 }
 
 func Store(r *web.Request) *web.Response {
