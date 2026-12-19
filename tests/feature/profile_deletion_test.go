@@ -104,8 +104,8 @@ func TestProfileDeletionEndsAllSessionsAndInvalidatesPriorLinks(t *testing.T) {
 }
 
 func TestProfileDeletionRejectsAStalePasswordSnapshot(t *testing.T) {
-	provider := &profileDeletionUsers{}
-	browser := tests.New(t, withProfileDeletionUsers(provider))
+	provider := &accountTestUsers{}
+	browser := tests.New(t, withAccountTestUsers(provider))
 	createVerifiedAccount(t, browser, authEmail)
 	user := verifiedAccountFromDB(t, browser, authEmail)
 	browser.Post(loginPath, loginForm(authEmail, authPassword)).AssertAuthenticated()
@@ -149,8 +149,8 @@ func TestProfileDeletionKeepsSessionWhenTheDeleteFails(t *testing.T) {
 }
 
 func TestProfileDeletionClearsLocalSessionWhenRememberTokenRotationFails(t *testing.T) {
-	provider := &profileDeletionUsers{}
-	browser := tests.New(t, withProfileDeletionUsers(provider))
+	provider := &accountTestUsers{}
+	browser := tests.New(t, withAccountTestUsers(provider))
 	createVerifiedAccount(t, browser, authEmail)
 	user := verifiedAccountFromDB(t, browser, authEmail)
 	remember := loginForm(authEmail, authPassword)
@@ -172,13 +172,13 @@ func deleteProfile(browser *laraveltest.Client, form url.Values) *webtest.Respon
 	return browser.From(profilePath).Do(request)
 }
 
-type profileDeletionUsers struct {
+type accountTestUsers struct {
 	models.Users
 	afterFind     func(context.Context, *models.User) error
 	rememberError error
 }
 
-func (users *profileDeletionUsers) Find(ctx context.Context, id string) (*models.User, error) {
+func (users *accountTestUsers) Find(ctx context.Context, id string) (*models.User, error) {
 	user, err := users.Users.Find(ctx, id)
 	if err == nil && user != nil && users.afterFind != nil {
 		err = users.afterFind(ctx, user)
@@ -186,14 +186,14 @@ func (users *profileDeletionUsers) Find(ctx context.Context, id string) (*models
 	return user, err
 }
 
-func (users *profileDeletionUsers) UpdateRememberToken(ctx context.Context, user *models.User, token string) error {
+func (users *accountTestUsers) UpdateRememberToken(ctx context.Context, user *models.User, token string) error {
 	if users.rememberError != nil {
 		return users.rememberError
 	}
 	return users.Users.UpdateRememberToken(ctx, user, token)
 }
 
-func withProfileDeletionUsers(provider *profileDeletionUsers) laraveltest.Option {
+func withAccountTestUsers(provider *accountTestUsers) laraveltest.Option {
 	return laraveltest.OptionFunc(func(_ testing.TB, options *laravel.Options) {
 		options.Users = []laravel.UserProvider{laravel.Users[models.User](provider)}
 	})

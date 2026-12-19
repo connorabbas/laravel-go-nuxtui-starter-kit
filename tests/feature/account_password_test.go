@@ -1,12 +1,17 @@
 package feature_test
 
 import (
+	"context"
 	"net/url"
 	"strings"
 	"testing"
 
+	"go.laravel.com/db"
+	"go.laravel.com/hash"
 	"go.laravel.com/laraveltest"
+	"go.laravel.com/model"
 
+	"app/models"
 	"app/tests"
 )
 
@@ -75,6 +80,30 @@ func TestAccountPasswordChangeKeepsCurrentSessionAndRevokesOtherDevices(t *testi
 	guest := desktop.NewBrowser()
 	guest.From(loginPath).Post(loginPath, loginForm(authEmail, authPassword)).AssertInvalid("email").AssertGuest()
 	guest.Post(loginPath, loginForm(authEmail, updatedPassword)).AssertRedirect("/dashboard").AssertAuthenticated()
+}
+
+func TestAccountPasswordChangeRejectsAStalePasswordSnapshot(t *testing.T) {
+	provider := &accountTestUsers{}
+	browser := tests.New(t, withAccountTestUsers(provider))
+	createVerifiedAccount(t, browser, authEmail)
+	user := verifiedAccountFromDB(t, browser, authEmail)
+	browser.Post(loginPath, loginForm(authEmail, authPassword)).AssertAuthenticated()
+
+	newHash, err := hash.Make(browser.Context(), newPassword)
+	if err != nil {
+		t.Fatal(err)
+	}
+	provider.afterFind = func(ctx context.Context, snapshot *models.User) error {
+		provider.afterFind = nil
+		return model.Update(ctx, &user, db.Values{"password": newHash})
+	}
+
+	browser.WithoutRedirects().From(accountPasswordPath).
+		Put(accountPasswordPath, accountPasswordForm(authPassword, updatedPassword, updatedPassword)).
+		AssertRedirect(accountPasswordPath).
+		AssertInvalid("current_password").
+		AssertSessionMissingInput("current_password")
+	browser.AssertDatabaseHas("users", db.Values{"id": user.ID, "password": newHash})
 }
 
 func accountPasswordForm(current, password, confirmation string) url.Values {

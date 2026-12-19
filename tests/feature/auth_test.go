@@ -33,7 +33,7 @@ func TestRegistrationSignsInAnUnverifiedUser(t *testing.T) {
 	emails := mailtest.New(client)
 	sessionCookie := laraveltest.Config().Session.Cookie
 	guest := client.Get(registerPath).AssertOK().AssertInertia("auth/Register").
-		AssertProp("currentRouteName", "auth.register.create")
+		AssertProp("currentRouteName", "registered-user.create")
 	registered := client.From(registerPath).Post(registerPath, registrationForm("  Taylor@Example.COM  ")).
 		AssertRedirect(verificationNoticePath).
 		AssertAuthenticated().
@@ -97,7 +97,7 @@ func TestLoginReturnsToIntendedDashboardAndLogoutRotatesSession(t *testing.T) {
 	browser.Post(logoutPath, nil).AssertRedirect(loginPath)
 	browser.Get("/dashboard?tab=intended").AssertRedirect(loginPath)
 	guest := browser.Get(loginPath).AssertOK().AssertInertia("auth/Login").
-		AssertProp("currentRouteName", "auth.login.create")
+		AssertProp("currentRouteName", "login")
 	sessionCookie := laraveltest.Config().Session.Cookie
 	login := browser.Post(loginPath, loginForm(" Taylor@Example.COM ", authPassword)).
 		AssertRedirect("/dashboard?tab=intended").
@@ -140,7 +140,7 @@ func TestRememberMeRestoresTheSessionAndLogoutRevokesOtherRememberCookies(t *tes
 	phone.Get("/dashboard").AssertRedirect(loginPath).AssertCookieExpired("remember_web").AssertGuest()
 }
 
-func TestLoginCountsOnlyCredentialFailuresForTheNormalizedEmail(t *testing.T) {
+func TestLoginLimitsAttemptsForTheNormalizedEmail(t *testing.T) {
 	client := tests.New(t)
 	createVerifiedAccount(t, client, authEmail)
 	guest := client.NewBrowser().From(loginPath)
