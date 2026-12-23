@@ -126,14 +126,14 @@ func TestPasswordRecoveryUsesTheSameNoticeAndExpiresOrReplacesLinks(t *testing.T
 func TestPasswordRecoveryRatesAreIndependent(t *testing.T) {
 	client := tests.New(t)
 	emails := mailtest.New(client)
-	guest := client.NewBrowser()
+	guest := client.NewBrowser().WithIP("2001:db8:1::1")
 
 	for range 5 {
 		guest.Post(forgotPasswordPath, url.Values{"email": {authEmail}}).
 			AssertRedirect(forgotPasswordPath).AssertFlash("message.message", recoveryNotice)
 	}
 	createVerifiedAccount(t, client, authEmail)
-	guest.Post(forgotPasswordPath, url.Values{"email": {"TAYLOR@example.com"}}).
+	guest.WithIP("2001:db8:1::2").Post(forgotPasswordPath, url.Values{"email": {"TAYLOR@example.com"}}).
 		AssertRedirect(forgotPasswordPath).AssertFlash("message.message", recoveryNotice)
 	emails.AssertQueuedTimes[auth.ResetPasswordEmail](0)
 
@@ -151,7 +151,7 @@ func TestPasswordRecoveryRatesAreIndependent(t *testing.T) {
 	guest.PostJSON(resetPasswordPath, nil).AssertTooManyRequests()
 	guest.From(resetPasswordPath).Post(resetPasswordPath, nil).
 		AssertInvalidMessage("email", "Too many reset attempts.")
-	guest.WithIP("192.0.2.2").Post(forgotPasswordPath, url.Values{"email": {authEmail}}).
+	guest.WithIP("2001:db8:2::1").Post(forgotPasswordPath, url.Values{"email": {authEmail}}).
 		AssertRedirect(forgotPasswordPath).AssertFlash("message.message", recoveryNotice)
 	emails.AssertQueuedTimes[auth.ResetPasswordEmail](1)
 }

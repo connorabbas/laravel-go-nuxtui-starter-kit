@@ -6,7 +6,7 @@ ignore ./node_modules
 
 require (
 	github.com/coder/guts v1.8.0
-	go.laravel.com v0.4.0
+	go.laravel.com v0.5.0
 )
 
 require (

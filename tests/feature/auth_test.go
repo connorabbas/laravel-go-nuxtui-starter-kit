@@ -162,13 +162,15 @@ func TestLoginLimitsAttemptsForTheNormalizedEmail(t *testing.T) {
 	guest.Post(logoutPath, nil).AssertRedirect("/")
 
 	for range 5 {
-		guest.Post(loginPath, loginForm(authEmail, "incorrect")).AssertInvalidMessage("email", invalidCredentials)
+		guest.WithIP("2001:db8:1::1").Post(loginPath, loginForm(authEmail, "incorrect")).
+			AssertInvalidMessage("email", invalidCredentials)
 	}
-	guest.Post(loginPath, loginForm("TAYLOR@example.com", authPassword)).
+	guest.WithIP("2001:db8:1::2").Post(loginPath, loginForm("TAYLOR@example.com", authPassword)).
 		AssertRedirect(loginPath).AssertInvalidMessage("email", "Too many login attempts.").AssertGuest()
 
 	guest.Travel(time.Minute + time.Second)
-	guest.Post(loginPath, loginForm(authEmail, authPassword)).AssertRedirect("/dashboard").AssertAuthenticated()
+	guest.WithIP("2001:db8:1::2").Post(loginPath, loginForm(authEmail, authPassword)).
+		AssertRedirect("/dashboard").AssertAuthenticated()
 }
 
 func TestLoginAndRegistrationHaveSeparateIPLimits(t *testing.T) {
