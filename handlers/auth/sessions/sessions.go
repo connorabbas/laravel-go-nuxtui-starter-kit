@@ -37,7 +37,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	key := "login:credentials:" + form.Email + "|" + r.IP()
+	key := "login:credentials:" + form.Email + "|" + r.IPNetwork()
 	limit := rate.PerMinute(5)
 	if _, err := rate.Attempt(r, key, limit); err != nil {
 		return loginLimitResponse(r, err)

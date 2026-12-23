@@ -1,5 +1,3 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
-
 # Laravel for Go + Nuxt UI starter kit
 
 [![Laravel for Go](https://img.shields.io/badge/Laravel%20for%20Go-v0.4-FF2D20?logo=laravel&logoColor=white)](https://laravel.com/go/docs)
@@ -9,73 +7,66 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Nuxt UI](https://img.shields.io/badge/Made%20with-Nuxt%20UI-00DC82?logo=nuxt&labelColor=020420)](https://ui.nuxt.com)
 
-A [Laravel for Go](https://laravel.com/go/docs) app with Inertia, Vue, and standalone Nuxt UI. It includes session authentication, a verified-email dashboard, account recovery, and Profile, Password, and Appearance settings.
+A [Laravel for Go](https://laravel.com/go/docs) authentication starter kit with an Inertia v3 frontend built using Vue 3, TypeScript, and [Nuxt UI](https://ui.nuxt.com).
 
 > [!WARNING]
 > **Beta preview:** This starter kit is in development keeping up with Laravel for Go, which is still in beta. Framework APIs and starter conventions may change before 1.0.
 
-## AI agent skills
+## AI agent setup
 
-Agent skills are local to each developer and are not committed to this repository. Before starting development with an AI coding agent, ask it:
+### Skills
 
-> Install the official Laravel for Go skills from [laravel/go](https://github.com/laravel/go), using the release tag that matches the `go.laravel.com` version in `go.mod`. Copy the full `.agents/skills/` directories, including scripts and references, into this project's `.agents/skills/` without removing any existing skills. Then install the official [Nuxt UI skill](https://ui.nuxt.com/docs/getting-started/ai/skills) project-locally with `npx skills add nuxt/ui`. Use the relevant skills and the installed framework documentation before making changes.
+Skills are installed locally and ignored by Git. Give your coding agent this prompt:
 
-The Nuxt UI installer may prompt you to select an agent. You can install other skills separately to suit your workflow; your local skills and `skills-lock.json` remain ignored by Git.
+```text
+Copy the complete .agents/skills/ directories from https://github.com/laravel/go
+into this project's .agents/skills/. Use the release matching go.laravel.com in
+go.mod and preserve unrelated local skills.
 
-## Run locally
+Then edit .agents/skills/inertia-frontend/SKILL.md. Keep the Laravel for Go docs
+references and adapt the React guidance and examples to Vue 3 and TypeScript.
+Follow .ai/rules/ and the existing pages: use @inertiajs/vue3, <script setup lang="ts">,
+.vue pages, app.ts and ssr.ts, generated types from Go presenters, typed named
+routes, and standalone Nuxt UI.
 
-You need Go 1.27, Node.js 24.11 or newer in the 24.x line (recommended; `package.json` lists all supported versions), npm, and a reachable PostgreSQL server. Create an empty database that your application role owns. From the checkout:
-
-```sh
-cp .env.example .env
+Install the official Nuxt UI skill in this project with npx skills add nuxt/ui.
+See https://ui.nuxt.com/docs/getting-started/ai/skills.
 ```
 
-Set `DATABASE_URL` in `.env` to your local database and credentials. Keep `APP_URL=http://localhost:8000` for the default port, and leave `VITE_DEV_SERVER_URL` empty for standalone development.
+### Nuxt UI MCP
 
-```sh
-go run . key:generate
-go run . migrate
-npm ci
-npm run dev
-```
+The Nuxt UI MCP server lets your agent look up component APIs, usage examples, and icons. This starter includes the `nuxt-ui` server in [`opencode.json`](opencode.json) for OpenCode.
 
-Open <http://localhost:8000>. `npm run dev` starts Go, Vite, and the queue worker together. Generate `APP_KEY` once per environment and keep it stable across restarts.
-
-With the default `MAIL_MAILER=log` and `LOG_LEVEL=info`, the queue worker prints a `mail logged` entry containing the recipient, subject, and link in the `text` field. No provider credentials or real mailbox are needed:
-
-1. Register, then open the verification URL from the worker's `queue` output in the same browser. The dashboard is available after verification. If the link expires, use **Resend verification email** on the verification page or in Profile.
-2. Change your email in **Settings → Profile**. Use the new verification link to regain dashboard access.
-3. Sign out, choose **Forgot password?** on the login page, and submit the saved email address. Open the reset URL from the queue output, set a new password, and sign in again.
-4. In **Settings → Profile**, **Delete account** permanently removes the account after you confirm your current password.
-
-### Docker Compose with Traefik
-
-The optional `docker-compose.dev.yml` approach expects a running Traefik instance on the external `traefik_proxy` Docker network. You can use this [example Traefik development setup](https://github.com/connorabbas/traefik-docker-compose/blob/master/docker-compose.dev.yml) to provide both.
-
-Set `APP_URL` to the browser-facing Go origin (default `http://laravel-go.localhost`), `VITE_DEV_SERVER_URL` to the Vite origin (default `http://vite.laravel-go.localhost`), and `DATABASE_URL` to `postgres://laravel:laravel@postgres:5432/laravel?sslmode=disable` if you use the default Compose database credentials. Keep the URL hostnames aligned with `APP_DOMAIN` and `VITE_DOMAIN`. The browser must reach both origins, and Go must also reach the Vite origin for development SSR.
-
-```sh
-docker compose -f docker-compose.dev.yml up -d --build
-docker compose -f docker-compose.dev.yml exec app bash
-```
-
-Run the key generation, migration, npm install, and dev commands above inside the container, then open the configured `APP_URL`.
+For other clients, add `https://ui.nuxt.com/mcp` as a remote HTTP server named `nuxt-ui`. See the [Nuxt UI MCP guide](https://ui.nuxt.com/docs/getting-started/ai/mcp#configuration) for client-specific setup.
 
 ## Starter enhancements
 
 ### Typed Inertia props and routes
 
-`go run . frontend:generate` uses [Guts](https://github.com/coder/guts) to turn Go structs in [`presenters/`](presenters/) into [`generated.d.ts`](resources/js/types/generated.d.ts). Handlers use `inertia.RenderPage` so the same JSON tags also define the runtime page props. The command generates [`route.ts`](resources/js/utils/route.ts) from the registered named web routes. In the [Profile page](resources/js/pages/settings/profile/Edit.vue), `defineProps<ProfilePage>()` types the props, and `<Form :action="route('profile.update')" method="patch">` uses a typed URL with an explicit HTTP method.
+`go run . frontend:generate` uses [Guts](https://github.com/coder/guts) to generate TypeScript types from Go presenters, giving you end-to-end type safety between Go and TypeScript. The same command generates a [typed URL helper](resources/js/utils/route.ts) from named web routes. Handlers use `inertia.RenderPage`, so the same JSON tags define both the runtime page props and their TypeScript types.
 
-Regenerate and commit both outputs after changing a presenter or a named web route. Use `frontend:generate --check` to detect stale outputs without writing them.
+After changing a presenter or a named web route, regenerate and commit both outputs. The `--check` flag detects stale output without writing files.
+
+```sh
+go run . frontend:generate
+go run . frontend:generate --check
+```
 
 ### Automatic error toasts
 
-Return errors normally with `web.Fail(err)`. With `APP_DEBUG=false`, an unexpected `5xx` from an Inertia web mutation shows a generic toast without leaving the page. Network failures show a separate connection toast, and validation errors stay on their fields. [`AppRoot.vue`](resources/js/components/AppRoot.vue) handles the toasts centrally.
+Return errors from handlers as usual:
+
+```go
+if err != nil {
+    return web.Fail(err)
+}
+```
+
+With `APP_DEBUG=false`, [`AppRoot.vue`](resources/js/components/AppRoot.vue) shows a generic toast for unexpected `5xx` responses from Inertia mutations without leaving the page. Network failures get a separate toast, and validation errors stay on their fields.
 
 ### One-time alerts and toasts
 
-Flash a typed message to the session before redirecting:
+Flash a typed message before redirecting:
 
 ```go
 inertia.Flash(r, "message", presenters.Flash{
@@ -87,47 +78,25 @@ inertia.Flash(r, "message", presenters.Flash{
 return web.RedirectRoute("settings.password.edit")
 ```
 
-Use `presenters.FlashToast` for a global toast or `presenters.FlashAlert` for an inline alert in layouts that include [`FlashAlerts.vue`](resources/js/components/FlashAlerts.vue). The next Inertia page consumes the message automatically.
+Use `presenters.FlashToast` for a global toast or `presenters.FlashAlert` for an inline message in layouts that use [`FlashAlerts.vue`](resources/js/components/FlashAlerts.vue).
 
-## Checks
+## Docker development
 
-Use a PostgreSQL test identity with `CREATEDB` and a `DATABASE_URL` that names a database on that server. The Go suite creates isolated test databases. Use a local or dedicated CI database server.
+[`docker-compose.dev.yml`](docker-compose.dev.yml) provides an app container and PostgreSQL, with separate Traefik hosts for Go and Vite. It expects Traefik to be running on the external `traefik_proxy` network ([example Traefik setup](https://github.com/connorabbas/traefik-docker-compose/blob/master/docker-compose.dev.yml)).
 
-```sh
-go test ./...
-go run . frontend:generate --check
-npm ci
-npm run build
-npm run types:check
-npm run check
-npx --no-install vp test run
-npm run build:ssr
+Create `.env` from [`.env.example`](.env.example) and set these values for the default Compose configuration:
+
+```dotenv
+APP_URL=http://laravel-go.localhost
+VITE_DEV_SERVER_URL=http://vite.laravel-go.localhost
+DATABASE_URL=postgres://laravel:laravel@postgres:5432/laravel?sslmode=disable
 ```
 
-The client build generates Nuxt UI component declarations needed by the type and lint checks. The Go suite also verifies the two checked-in frontend contracts.
+If you change the hostnames, keep `APP_DOMAIN` and `VITE_DOMAIN` in sync with the URLs.
 
-Appearance settings store color mode in the browser. The authenticated layout uses a header by default. To use the included sidebar instead, change the layout import in `resources/js/layouts/app/Index.vue` from `Header.vue` to `Sidebar.vue`.
+```sh
+docker compose -f docker-compose.dev.yml up -d --build
+docker compose -f docker-compose.dev.yml exec app bash
+```
 
-## Additional setup: SSR and email
-
-### Server-side rendering
-
-Server-side rendering (SSR) is disabled by default. Set `INERTIA_SSR=true` to enable it during local development; Vite serves the renderer when you run `npm run dev`.
-
-For deployments with SSR enabled, use this starter's `npm run ssr` command to start the renderer. See the Laravel for Go [Inertia](https://laravel.com/go/docs/inertia#server-side-rendering) and [deployment](https://laravel.com/go/docs/deployment) guides for further details.
-
-### Mail
-
-Local development uses the log mailer as described in [Run locally](#run-locally). Verification and password reset emails are queued; `npm run dev` starts the queue worker for you. See the Laravel for Go [mail guide](https://laravel.com/go/docs/mail) for real email delivery.
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-Laravel for Go is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Inside the container, run `go run . key:generate` if `APP_KEY` is empty, then `go run . migrate`, `npm ci`, and `npm run dev`. Open `APP_URL`. The dev command starts Go, Vite, and the queue worker; with the default log mailer, verification and reset links appear in the worker output.

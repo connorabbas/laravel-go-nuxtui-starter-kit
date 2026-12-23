@@ -32,13 +32,13 @@ func Create(r *web.Request) *web.Response {
 }
 
 func Store(r *web.Request) *web.Response {
-	ip := r.IP()
 	form, err := r.Validate[StoreResetLink]()
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	if _, err := rate.Attempt(r, "reset-link:email:"+form.Email+"|"+ip, rate.PerMinute(5)); err != nil {
+	key := "reset-link:email:" + form.Email + "|" + r.IPNetwork()
+	if _, err := rate.Attempt(r, key, rate.PerMinute(5)); err != nil {
 		return appauth.ResetLinkResponse(r, err)
 	}
 
