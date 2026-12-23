@@ -3,11 +3,11 @@
 [![Laravel for Go](https://img.shields.io/badge/Laravel%20for%20Go-v0.4-FF2D20?logo=laravel&logoColor=white)](https://laravel.com/go/docs)
 [![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![Inertia](https://img.shields.io/badge/Inertia-v3-3068F6?logo=inertia&logoColor=white)](https://inertiajs.com)
-[![Vue](https://img.shields.io/badge/Vue-3-42B883?logo=vuejs&logoColor=white)](https://vuejs.org)
+[![Vue](https://img.shields.io/badge/Vue-3-42B883?logo=vue.js&logoColor=white)](https://vuejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Nuxt UI](https://img.shields.io/badge/Made%20with-Nuxt%20UI-00DC82?logo=nuxt&labelColor=020420)](https://ui.nuxt.com)
 
-A [Laravel for Go](https://laravel.com/go/docs) starter kit with an Inertia v3 frontend built using Vue 3, TypeScript, and [Nuxt UI](https://ui.nuxt.com).
+A [Laravel for Go](https://laravel.com/go/docs) authentication starter kit with an Inertia v3 frontend built using Vue 3, TypeScript, and [Nuxt UI](https://ui.nuxt.com).
 
 > [!WARNING]
 > **Beta preview:** This starter kit is in development keeping up with Laravel for Go, which is still in beta. Framework APIs and starter conventions may change before 1.0.
