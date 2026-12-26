@@ -167,6 +167,9 @@ func TestLoginLimitsAttemptsForTheNormalizedEmail(t *testing.T) {
 	}
 	guest.WithIP("2001:db8:1::2").Post(loginPath, loginForm("TAYLOR@example.com", authPassword)).
 		AssertRedirect(loginPath).AssertInvalidMessage("email", "Too many login attempts.").AssertGuest()
+	guest.WithIP("2001:db8:1::2").PostJSON(loginPath, map[string]string{"email": authEmail, "password": authPassword}).
+		AssertTooManyRequests().AssertHeaderPresent("Retry-After").
+		AssertInvalidMessage("email", "Too many login attempts.").AssertGuest()
 
 	guest.Travel(time.Minute + time.Second)
 	guest.WithIP("2001:db8:1::2").Post(loginPath, loginForm(authEmail, authPassword)).

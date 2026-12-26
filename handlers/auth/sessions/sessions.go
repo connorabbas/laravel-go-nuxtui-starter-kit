@@ -1,12 +1,9 @@
 package sessions
 
 import (
-	"errors"
-
 	"go.laravel.com/auth"
 	"go.laravel.com/head"
 	"go.laravel.com/inertia"
-	"go.laravel.com/rate"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -37,18 +34,8 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	key := "login:credentials:" + form.Email + "|" + r.IPNetwork()
-	limit := rate.PerMinute(5)
-	if _, err := rate.Attempt(r, key, limit); err != nil {
-		return loginLimitResponse(r, err)
-	}
-
 	if err := auth.Attempt(r, form.Email, form.Password, form.Remember); err != nil {
 		return web.Fail(err)
-	}
-
-	if err := rate.Clear(r, key); err != nil {
-		r.Report(err)
 	}
 
 	return auth.RedirectIntendedRoute("dashboard")
@@ -62,11 +49,4 @@ func Destroy(r *web.Request) *web.Response {
 	inertia.ClearHistory(r)
 
 	return web.Redirect("/")
-}
-
-func loginLimitResponse(r *web.Request, err error) *web.Response {
-	if limited, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok && !r.ExpectsJSON() {
-		return web.Fail(limited.On("email", "Too many login attempts. Please try again in :seconds seconds."))
-	}
-	return web.Fail(err)
 }
