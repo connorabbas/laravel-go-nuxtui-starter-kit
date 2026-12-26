@@ -48,6 +48,18 @@ export interface ResetPasswordPage {
     reset: ResetCredentials | null;
 }
 
+// From presenters/two_factor.go
+export interface TwoFactorPage {
+    twoFactorEnabled: boolean;
+    isConfirming: boolean;
+}
+
+// From presenters/two_factor.go
+export interface TwoFactorSetup {
+    qrCode: string;
+    key: string;
+}
+
 // From presenters/auth.go
 export interface UserSummary {
     id: string;
