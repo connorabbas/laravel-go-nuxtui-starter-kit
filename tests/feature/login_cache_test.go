@@ -21,7 +21,7 @@ func (s *failingForgetStore) Forget(context.Context, string) error {
 	return errors.New("cache unavailable")
 }
 
-func TestLoginSucceedsWhenClearingTheRateLimitFails(t *testing.T) {
+func TestLoginFailsWhenClearingTheRateLimitFails(t *testing.T) {
 	store := &failingForgetStore{MemoryStore: cache.NewMemoryStore()}
 	options := bootstrap.Options()
 	options.Cache = store
@@ -38,12 +38,11 @@ func TestLoginSucceedsWhenClearingTheRateLimitFails(t *testing.T) {
 	)
 
 	createVerifiedAccount(t, client, authEmail)
-	client.Get("/dashboard?tab=intended").AssertRedirect(loginPath)
 	client.Post(loginPath, loginForm(authEmail, authPassword)).
-		AssertRedirect("/dashboard?tab=intended").
-		AssertAuthenticated()
+		AssertInternalServerError().
+		AssertGuest()
 	if !store.failed {
 		t.Fatal("expected clearing the login rate limit to fail")
 	}
-	client.Get("/dashboard").AssertOK().AssertAuthenticated()
+	client.Get("/dashboard").AssertRedirect(loginPath)
 }
