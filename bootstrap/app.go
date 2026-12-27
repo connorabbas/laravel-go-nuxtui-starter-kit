@@ -55,7 +55,7 @@ func Options() laravel.Options {
 		Errors: web.Errors{
 			Render:    renderError,
 			Respond:   respondToError,
-			DontFlash: []string{"token"},
+			DontFlash: []string{"token", "code"},
 		},
 		Views: resources.Views,
 		Users: []laravel.UserProvider{laravel.Users[models.User](models.Users{})},

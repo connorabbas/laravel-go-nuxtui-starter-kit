@@ -4,9 +4,12 @@ import (
 	"go.laravel.com/auth"
 	"go.laravel.com/head"
 	"go.laravel.com/inertia"
+	"go.laravel.com/str"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
+
+	"app/presenters"
 )
 
 type StoreSession struct {
@@ -24,6 +27,15 @@ func (f *StoreSession) Rules() validation.Rules {
 
 func Create(r *web.Request) *web.Response {
 	head.Merge(r, head.Head{Title: "Log in", Description: "Sign in to your account to continue."})
+
+	if status, _ := r.Session().Value[string]("status"); status != "" {
+		inertia.Flash(r, "message", presenters.Flash{
+			ID:           str.UUID(),
+			Presentation: presenters.FlashAlert,
+			Tone:         presenters.ToneWarning,
+			Message:      status,
+		})
+	}
 
 	return inertia.Render("auth/Login")
 }

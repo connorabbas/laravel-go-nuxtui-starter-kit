@@ -29,6 +29,12 @@ const items = computed<NavigationMenuItem[]>(() => [
         active: currentRoute.value === 'settings.password.edit',
     },
     {
+        label: 'Two-Factor Auth',
+        icon: 'i-lucide-shield-check',
+        to: route('two-factor.show'),
+        active: currentRoute.value === 'two-factor.show',
+    },
+    {
         label: 'Appearance',
         icon: 'i-lucide-palette',
         to: route('appearance.edit'),

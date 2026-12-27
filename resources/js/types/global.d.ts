@@ -1,4 +1,4 @@
-import type { AuthProps, Flash } from './generated'
+import type { AuthProps, Flash, TwoFactorSetup } from './generated'
 
 declare module '@inertiajs/core' {
     export interface InertiaConfig {
@@ -10,6 +10,8 @@ declare module '@inertiajs/core' {
         }
         flashDataType: {
             message?: Flash
+            twoFactorSetup?: TwoFactorSetup
+            twoFactorRecoveryCodes?: string[]
         }
     }
 }
