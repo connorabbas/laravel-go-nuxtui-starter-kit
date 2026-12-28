@@ -1,6 +1,6 @@
 # Laravel for Go + Nuxt UI starter kit
 
-[![Laravel for Go](https://img.shields.io/badge/Laravel%20for%20Go-v0.4-FF2D20?logo=laravel&logoColor=white)](https://laravel.com/go/docs)
+[![Laravel for Go](https://img.shields.io/badge/Laravel%20for%20Go-v0.7-FF2D20?logo=laravel&logoColor=white)](https://laravel.com/go/docs)
 [![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![Inertia](https://img.shields.io/badge/Inertia-v3-3068F6?logo=inertia&logoColor=white)](https://inertiajs.com)
 [![Vue](https://img.shields.io/badge/Vue-3-42B883?logo=vue.js&logoColor=white)](https://vuejs.org)
