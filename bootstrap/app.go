@@ -2,6 +2,7 @@ package bootstrap
 
 import (
 	"net/netip"
+	"slices"
 	"strings"
 
 	laravel "go.laravel.com"
@@ -23,6 +24,7 @@ import (
 	"app/resources"
 	"app/routes"
 	"app/services"
+	"app/support/smtpmail"
 )
 
 func Options() laravel.Options {
@@ -33,6 +35,24 @@ func Options() laravel.Options {
 	return laravel.Options{
 		Configure: func(cfg *config.Config, env *config.Env) {
 			proxies = env.List("TRUSTED_PROXIES")
+		},
+		Register: func(app *laravel.Registrar) error {
+			env := app.Env()
+			transport := smtpmail.Transport{
+				Scheme:     env.String("MAIL_SCHEME"),
+				Host:       env.String("MAIL_HOST"),
+				Port:       env.String("MAIL_PORT"),
+				Encryption: env.String("MAIL_ENCRYPTION"),
+				Username:   env.String("MAIL_USERNAME"),
+				Password:   env.String("MAIL_PASSWORD"),
+			}
+			app.Mailer("smtp", transport)
+			mail := app.Config().Mail
+			if mail.Mailer == "smtp" || slices.Contains(mail.Failover, "smtp") {
+				return transport.Validate()
+			}
+
+			return nil
 		},
 		Routes: laravel.Routes{
 			Web:      routes.Web,

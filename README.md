@@ -41,6 +41,24 @@ For other clients, add `https://ui.nuxt.com/mcp` as a remote HTTP server named `
 
 ## Starter enhancements
 
+### SMTP mailer
+
+Set `MAIL_MAILER=smtp` and `MAIL_HOST` to use your SMTP relay with the existing Laravel mail API. With `MAIL_SCHEME=smtp` or no scheme, `MAIL_ENCRYPTION` defaults to requiring STARTTLS on port 587, even without credentials. For implicit TLS on port 465, set `MAIL_SCHEME=smtps` or `MAIL_ENCRYPTION=tls`. Set `MAIL_PORT` to override the port. For authenticated relays, set both `MAIL_USERNAME` and `MAIL_PASSWORD`; the relay must support `AUTH PLAIN` over TLS.
+
+For the development Compose stack, explicitly allow plaintext for Mailpit:
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_SCHEME=smtp
+MAIL_HOST=mailpit
+MAIL_PORT=1025
+MAIL_ENCRYPTION=none
+MAIL_USERNAME=null
+MAIL_PASSWORD=null
+```
+
+Open `http://mailpit.<COMPOSE_PROJECT_NAME>.localhost` (or `http://mailpit.<APP_DOMAIN>` if you set a custom domain). Register a test account to see its verification email in the inbox. To switch providers, change `MAIL_MAILER` (for example, back to `log`) and restart the app and queue worker. Already queued mail keeps the mailer it was queued with.
+
 ### Typed Inertia props and routes
 
 `go run . frontend:generate` uses [Guts](https://github.com/coder/guts) to generate TypeScript types from Go presenters, giving you end-to-end type safety between Go and TypeScript. The same command generates a [typed URL helper](resources/js/utils/route.ts) from named web routes. Handlers use `inertia.RenderPage`, so the same JSON tags define both the runtime page props and their TypeScript types.
@@ -92,7 +110,7 @@ VITE_DEV_SERVER_URL=http://vite.laravel-go.localhost
 DATABASE_URL=postgres://laravel:laravel@postgres:5432/laravel?sslmode=disable
 ```
 
-If you change the hostnames, keep `APP_DOMAIN` and `VITE_DOMAIN` in sync with the URLs.
+`COMPOSE_PROJECT_NAME` sets the stack and Traefik names. By default, the app is at `<project>.localhost` and Vite is at `vite.<project>.localhost`. Update `APP_URL` and `VITE_DEV_SERVER_URL` if you change the project name or override the hosts with `APP_DOMAIN` or `VITE_DOMAIN`.
 
 ```sh
 docker compose -f docker-compose.dev.yml up -d --build

@@ -54,6 +54,7 @@ func TestGeneratedTypesMatchInertiaPageProps(t *testing.T) {
 	}, laraveltest.Env(map[string]string{
 		"DATABASE_URL":     "",
 		"CACHE_STORE":      "memory",
+		"MAIL_MAILER":      "log",
 		"SESSION_DRIVER":   "memory",
 		"QUEUE_CONNECTION": "sync",
 	}))
