@@ -41,6 +41,10 @@ For other clients, add `https://ui.nuxt.com/mcp` as a remote HTTP server named `
 
 ## Starter enhancements
 
+### SMTP mailer
+
+Set `MAIL_MAILER=smtp` and `MAIL_HOST` to use your SMTP relay with the existing Laravel mail API. With `MAIL_SCHEME=smtp` or no scheme, `MAIL_ENCRYPTION` defaults to requiring STARTTLS on port 587, even without credentials. For implicit TLS on port 465, set `MAIL_SCHEME=smtps` or `MAIL_ENCRYPTION=tls`. Set `MAIL_PORT` to override the port. For authenticated relays, set both `MAIL_USERNAME` and `MAIL_PASSWORD`; the relay must support `AUTH PLAIN` over TLS.
+
 ### Typed Inertia props and routes
 
 `go run . frontend:generate` uses [Guts](https://github.com/coder/guts) to generate TypeScript types from Go presenters, giving you end-to-end type safety between Go and TypeScript. The same command generates a [typed URL helper](resources/js/utils/route.ts) from named web routes. Handlers use `inertia.RenderPage`, so the same JSON tags define both the runtime page props and their TypeScript types.
