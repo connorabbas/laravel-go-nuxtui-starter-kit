@@ -1,4 +1,4 @@
-name: laravel-go
+name: ${COMPOSE_PROJECT_NAME:-laravel-go}
 
 services:
   app:
@@ -18,7 +18,7 @@ services:
       SERVER_PORT: 8000
     extra_hosts:
       # Go's SSR requests must reach host-published Traefik, not container loopback.
-      - "${VITE_DOMAIN:-vite.${APP_DOMAIN:-laravel-go.localhost}}:host-gateway"
+      - "${VITE_DOMAIN:-vite.${APP_DOMAIN:-${COMPOSE_PROJECT_NAME}.localhost}}:host-gateway"
     volumes:
       - .:/workspace
       # Shared with host machine (and any other container that mounts the same paths).
@@ -28,19 +28,21 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     labels:
       - traefik.enable=true
       - traefik.docker.network=traefik_proxy
       # Go app
-      - traefik.http.routers.laravel-go.rule=Host(`${APP_DOMAIN:-laravel-go.localhost}`)
-      - traefik.http.routers.laravel-go.entrypoints=web
-      - traefik.http.routers.laravel-go.service=laravel-go
-      - traefik.http.services.laravel-go.loadbalancer.server.port=8000
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}.rule=Host(`${APP_DOMAIN:-${COMPOSE_PROJECT_NAME}.localhost}`)
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}.entrypoints=web
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}.service=${COMPOSE_PROJECT_NAME}
+      - traefik.http.services.${COMPOSE_PROJECT_NAME}.loadbalancer.server.port=8000
       # Vite dev server (assets + HMR websocket)
-      - traefik.http.routers.laravel-go-vite.rule=Host(`${VITE_DOMAIN:-vite.${APP_DOMAIN:-laravel-go.localhost}}`)
-      - traefik.http.routers.laravel-go-vite.entrypoints=web
-      - traefik.http.routers.laravel-go-vite.service=laravel-go-vite
-      - traefik.http.services.laravel-go-vite.loadbalancer.server.port=5173
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}-vite.rule=Host(`${VITE_DOMAIN:-vite.${APP_DOMAIN:-${COMPOSE_PROJECT_NAME}.localhost}}`)
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}-vite.entrypoints=web
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}-vite.service=${COMPOSE_PROJECT_NAME}-vite
+      - traefik.http.services.${COMPOSE_PROJECT_NAME}-vite.loadbalancer.server.port=5173
     networks:
       - app
       - proxy
@@ -65,6 +67,20 @@ services:
       retries: 10
     networks:
       - app
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    restart: unless-stopped
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik_proxy
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}-mailpit.rule=Host(`mailpit.${APP_DOMAIN:-${COMPOSE_PROJECT_NAME}.localhost}`)
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}-mailpit.entrypoints=web
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}-mailpit.service=${COMPOSE_PROJECT_NAME}-mailpit
+      - traefik.http.services.${COMPOSE_PROJECT_NAME}-mailpit.loadbalancer.server.port=8025
+    networks:
+      - app
+      - proxy
 
 volumes:
   postgres-data:
