@@ -11,17 +11,11 @@ sudo apt-get install -y --no-install-recommends \
 echo '==> Laravel CLI'
 curl -fsSL https://laravel.com/install.sh | sh
 
-echo '==> AI coding tools'
-# curl -fsSL https://claude.ai/install.sh | bash
-curl -fsSL https://opencode.ai/v2/install | bash
-
 echo '==> Toolchain check'
 go version
 echo "GOMODCACHE=$(go env GOMODCACHE)  GOCACHE=$(go env GOCACHE)"
 echo "node $(node -v)  npm $(npm -v)"
 "$HOME/.laravel/bin/laravel" --version
-# "$HOME/.local/bin/claude" --version
-"$HOME/.opencode/bin/opencode" --version || opencode --version
 pg_isready -h postgres -U "${DB_USERNAME:-laravel}"
 
 echo '==> Project dependencies'
