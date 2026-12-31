@@ -11,7 +11,7 @@ COPY --from=node /usr/local/bin/ /usr/local/bin/
 COPY --from=node /usr/local/lib/node_modules/ /usr/local/lib/node_modules/
 COPY --from=node /usr/local/include/node/ /usr/local/include/node/
 
-# Base user only; tooling (Laravel CLI, Claude Code, OpenCode, apt packages)
+# Base user only; tooling (Laravel CLI and apt packages)
 # is installed by .devcontainer/onCreateCommand.sh.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends sudo ca-certificates curl \
@@ -36,7 +36,7 @@ ENV GOPATH=/go \
     GOMODCACHE=/go/pkg/mod \
     GOCACHE=/home/${USERNAME}/.cache/go-build \
     GOTOOLCHAIN=local \
-    PATH=/home/${USERNAME}/.laravel/bin:/home/${USERNAME}/.local/bin:/home/${USERNAME}/.opencode/bin:/go/bin:/usr/local/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    PATH=/home/${USERNAME}/.laravel/bin:/home/${USERNAME}/.local/bin:/go/bin:/usr/local/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
 WORKDIR /workspace
 USER ${USERNAME}
