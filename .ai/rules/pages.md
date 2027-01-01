@@ -5,20 +5,11 @@ paths:
 
 # Pages
 
-## The file path is the component name
-A page's path under `resources/js/pages/` is its Inertia component name, with exact casing. Use that name in the typed presenter's `Component` method or the handler's `inertia.Render` call.
+## Match resource pages to actions
+Organize new resource pages by resource directory and action, such as `users/Index.vue` or `settings/profile/Edit.vue`. Give nested and singleton resources their own directories. The path relative to `resources/js/pages/` must match the server-rendered component name, including casing. Standalone and auth pages may use descriptive names. Redirects and JSON responses need no page.
 
-Use resource/action names (`Index`, `Show`, `Edit`) for resource screens and conventional standalone names for the fixed starter pages: `Welcome`, `Dashboard`, `Error`, `auth/Login`, `auth/Register`, `auth/ForgotPassword`, and `auth/ResetPassword`. Do not add casing variants or duplicate pages for a single component name.
+## Type only page-specific props
+Read shared props through the augmented `usePage()` without redeclaring them or adding a generic. Use `defineProps` only for local props, with generated presenter types from `@/types/generated`.
 
-## Type only real page props
-Pages with local props declare `defineProps<...>()` using the presenter type generated into `@/types/generated`. Pages that only use shared props must not declare empty or speculative `defineProps`.
-
-Read shared props such as `auth.user`, `name`, and `currentRouteName` through `usePage()`, relying on the `@inertiajs/core` augmentation in `resources/js/types/global.d.ts`. Do not redeclare shared props or add a generic solely for them. Props arrive as JSON values: IDs are strings when they can exceed JavaScript's safe range, and no model methods exist on the client.
-
-## Choose a layout, do not rebuild one
-Compose pages with `layouts/Default.vue` for public pages, `layouts/Auth.vue` for guest forms, `layouts/app/Index.vue` for the dashboard, and `layouts/Settings.vue` for settings screens. Pages do not import header, sidebar, footer, or toast markup directly.
-
-Keep the initial render deterministic: no `window`, `localStorage`, `matchMedia`, `Date`, or random values during setup. Initialize browser-only state in `onMounted`.
-
-## Feedback belongs in the shared renderers
-Do not render a one-time server message inside a page. Once implemented, alerts and toasts come from the centralized flash components; invalid input uses the form's field errors. The planned `Error` page update renders the server's `{status, message}` prop with `UError` and a home or dashboard action while preserving the status.
+## Reuse layouts and shared feedback
+Compose an existing public, auth, app, or settings layout. Page callbacks may reset local state but must not duplicate server-driven toasts. Client-only actions such as clipboard copy may show local feedback.

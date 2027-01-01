@@ -4,19 +4,15 @@ paths:
   - 'actions/**'
   - 'services/**'
   - 'models/**'
+  - 'jobs/**'
+  - 'listeners/**'
+  - 'commands/**'
 ---
 
 # Application
 
-## Keep typed boundaries between layers
-Handlers read request input into structs with `r.Validate[...]` or `r.Query[...]`, and actions and services take explicit typed arguments. Handlers render typed page presenters with `inertia.RenderPage`. Do not hand loosely shaped maps, `*web.Request`, or decoded JSON below the handler. `inertia.Props`, validation rule maps, and configuration maps are framework boundaries and may stay as maps.
+Use typed inputs and results between layers. Keep `*web.Request` at the HTTP boundary: pass `r` directly to functions that accept `context.Context`. Jobs, listeners, and commands pass their own context. Preserve the caller's cancellation and pass domain inputs explicitly. Use maps at framework boundaries such as `inertia.Props`, validation rules, and configuration, or where keys are genuinely dynamic.
 
-## Let handlers read and write models directly
-Resource handlers may query and persist models directly when the operation is a single read or write: `model.FromRoute`, `model.Query`, `model.Create`, `model.Save`, `model.Delete`. Extract a plain function in `actions/` when a multi-step domain operation is reused or makes the handler hard to read, and put shared collaborators in `services/`.
+Handlers may query and persist models directly for simple operations. Extract reusable or complex domain work into actions and shared capabilities with configured dependencies into services. Keep model-specific abilities, enums, and small methods alongside the model. Exclude secrets and internal fields from JSON.
 
-Keep a model's abilities, model-specific enums, and small domain methods in its file under `models/`. Mark secrets and internal fields with `json:"-"`; anything that reaches `inertia.Props` is public to the browser.
-
-## Keep dependencies explicit
-Handlers receive `*web.Request`; everything below the transport edge receives `context.Context` and the values it needs as arguments. Do not reach for package-level mutable state, lazily initialized clients, or environment variables inside handlers, actions, or models. Read configuration and build clients in `services.New` or `bootstrap/app.go` and pass them in.
-
-Prefer concrete types and direct control flow over repositories, managers, or interfaces with a single implementation. Name predicates with `Is`, `Has`, `Can`, or `Should`, and read the current time with `date.Now(ctx)` so tests can travel.
+Build clients and read environment configuration during setup. Avoid mutable package state, speculative interfaces, and generic wrappers. Use `date.Now(ctx)` for testable application time.
