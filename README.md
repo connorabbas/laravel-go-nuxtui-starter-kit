@@ -33,6 +33,12 @@ Install the official Nuxt UI skill in this project with npx skills add nuxt/ui.
 See https://ui.nuxt.com/docs/getting-started/ai/skills.
 ```
 
+### Nuxt UI MCP
+
+The Nuxt UI MCP server lets your agent look up component APIs, usage examples, and icons. This branch includes the `nuxt-ui` server in [`opencode.json`](opencode.json) for OpenCode and [`.mcp.json`](.mcp.json) for other MCP clients.
+
+For other clients, add `https://ui.nuxt.com/mcp` as a remote HTTP server named `nuxt-ui`. See the [Nuxt UI MCP guide](https://ui.nuxt.com/docs/getting-started/ai/mcp#configuration) for client-specific setup.
+
 ## Starter enhancements
 
 ### SMTP mailer
